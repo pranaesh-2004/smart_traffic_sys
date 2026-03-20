@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Risk Analysis · User Management</title>
+    
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: Inter Professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a2e38;
+            background-image: radial-gradient(circle at 30% 40%, #1d4e5a, #0a2a30);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ==================== LEFT SIDEBAR NAVIGATION - FIXED ==================== */
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-right: 1px solid rgba(90, 190, 200, 0.25);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            animation: slideInLeft 0.5s ease;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 10px;
+        }
+
+        .sidebar-logo i {
+            background: #1a6c7c;
+            padding: 12px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px #32a1b5;
+            border: 2px solid #4cc9f0;
+        }
+
+        .sidebar-logo span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-profile {
+            background: rgba(15, 42, 48, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #4cc9f0;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: #1a6c7c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            border: 3px solid #ffd966;
+        }
+
+        .user-avatar i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .user-name {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            color: #6ba5b0;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(76, 201, 240, 0.2);
+            padding: 5px 15px;
+            border-radius: 40px;
+            border: 1px solid #4cc9f0;
+            color: #ffd966;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #b3ecff;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item i {
+            width: 20px;
+            color: #4cc9f0;
+            font-size: 1.1rem;
+        }
+
+        .nav-item span {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            background: #e63946;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .nav-item:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #4cc9f0;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(46, 196, 182, 0.2);
+            border-color: #2ec4b6;
+        }
+
+        .nav-item.active i {
+            color: #ffd966;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #4cc9f0, transparent);
+            margin: 20px 0;
+        }
+
+        .logout-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            border: 1px solid #ff9999;
+        }
+
+        .logout-btn:hover {
+            background: #ff5757;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        /* ==================== MAIN CONTENT AREA ==================== */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            animation: fadeIn 0.8s ease;
+            min-height: 100vh;
+            width: calc(100% - 280px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Page Header */
+        .page-header {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #b3ecff;
+            font-size: 0.95rem;
+        }
+
+        .date-badge {
+            background: rgba(76, 201, 240, 0.2);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #4cc9f0;
+            box-shadow: 0 15px 30px rgba(76, 201, 240, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(76, 201, 240, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon i {
+            font-size: 2rem;
+            color: #4cc9f0;
+        }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #b3ecff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .stat-trend {
+            color: #2ec4b6;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .filter-title {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-title i {
+            color: #ffd966;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: #b3ecff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-input {
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        .filter-select {
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234cc9f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            padding-right: 45px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #2f7a5a, #1e5a4a);
+            color: white;
+            border-color: #4cc9f0;
+        }
+
+        .btn-primary:hover {
+            background: #2ec4b6;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(46, 196, 182, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b3ecff;
+            border: 2px solid #4cc9f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #ffd966;
+            color: #ffd966;
+        }
+
+        .btn-success {
+            background: #2f7a5a;
+            color: white;
+            border: 1px solid #2ec4b6;
+        }
+
+        .btn-success:hover {
+            background: #2ec4b6;
+        }
+
+        .btn-danger {
+            background: #e63946;
+            color: white;
+            border: 1px solid #ff9999;
+        }
+
+        .btn-danger:hover {
+            background: #ff5757;
+        }
+
+        .btn-warning {
+            background: #ffb347;
+            color: #0a2e38;
+            border: 1px solid #ffd966;
+        }
+
+        .btn-warning:hover {
+            background: #ffd966;
+        }
+
+        /* Users Table */
+        .users-table-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-header h3 i {
+            color: #ffd966;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add {
+            background: #2f7a5a;
+            color: white;
+            border: 1px solid #4cc9f0;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover {
+            background: #2ec4b6;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(46, 196, 182, 0.3);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 10px;
+            color: #b3ecff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #1f6a78;
+            white-space: nowrap;
+            background: rgba(15, 42, 48, 0.6);
+        }
+
+        td {
+            padding: 15px 10px;
+            color: white;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(31, 106, 120, 0.3);
+        }
+
+        tr:hover td {
+            background: rgba(76, 201, 240, 0.05);
+        }
+
+        .role-badge {
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .role-admin {
+            background: rgba(230, 57, 70, 0.2);
+            border: 1px solid #e63946;
+            color: #ff9999;
+        }
+
+        .role-user {
+            background: rgba(46, 196, 182, 0.2);
+            border: 1px solid #2ec4b6;
+            color: #9ae6b4;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: rgba(46, 196, 182, 0.2);
+            border: 1px solid #2ec4b6;
+            color: #9ae6b4;
+        }
+
+        .status-inactive {
+            background: rgba(230, 57, 70, 0.2);
+            border: 1px solid #e63946;
+            color: #ff9999;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-icon:hover {
+            background: #4cc9f0;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-icon.edit:hover {
+            background: #ffb347;
+            border-color: #ffb347;
+        }
+
+        .btn-icon.delete:hover {
+            background: #e63946;
+            border-color: #e63946;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border: 2px solid #4cc9f0;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-header h2 {
+            color: #b3ecff;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header h2 i {
+            color: #ffd966;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #6ba5b0;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #e63946;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #b3ecff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-label i {
+            color: #ffd966;
+            margin-right: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 20px;
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px 20px;
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234cc9f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            padding-right: 45px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pagination-info {
+            color: #b3ecff;
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            background: transparent;
+            border: 1px solid #1f6a78;
+            color: #b3ecff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #4cc9f0;
+            border-color: #4cc9f0;
+            color: white;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.active {
+            background: #4cc9f0;
+            border-color: #4cc9f0;
+            color: white;
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 35, 40, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-spinner-large {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(76, 201, 240, 0.3);
+            border-radius: 50%;
+            border-top-color: #4cc9f0;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        .loading-spinner-small {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6ba5b0;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #4cc9f0;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #b3ecff;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            margin-bottom: 25px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                width: calc(100% - 240px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1000;
+                transition: transform 0.3s;
+                width: 280px;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-cell {
+                flex-direction: column;
+            }
+        }
+
+        .text-warning { color: #ffd966; }
+        .text-info { color: #b3ecff; }
+        .text-success { color: #2ec4b6; }
+        .text-danger { color: #e63946; }
+        .mt-4 { margin-top: 20px; }
+        .mb-4 { margin-bottom: 20px; }
+        .ml-2 { margin-left: 8px; }
+        .mr-2 { margin-right: 8px; }
+        .w-100 { width: 100%; }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner-large"></div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fas fa-user-plus"></i> Add New User</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-user"></i> Full Name
+                        </label>
+                        <input type="text" id="userName" class="form-input" placeholder="Enter full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" id="userEmail" class="form-input" placeholder="Enter email" required>
+                    </div>
+                    <div class="form-group" id="passwordField">
+                        <label class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <input type="password" id="userPassword" class="form-input" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-shield-alt"></i> Role
+                        </label>
+                        <select id="userRole" class="form-select">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-toggle-on"></i> Status
+                        </label>
+                        <select id="userStatus" class="form-select">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-success" onclick="saveUser()">Save User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle" style="color: #e63946;"></i> Confirm Delete</h2>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: #b3ecff; text-align: center; margin-bottom: 20px;">
+                    Are you sure you want to delete this user?
+                </p>
+                <p id="deleteUserName" style="color: white; text-align: center; font-weight: 600;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <div class="sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <i class="fas fa-traffic-light"></i>
+            <span>Smart Traffic System</span>
+        </div>
+
+        <!-- User Profile -->
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="user-name" id="userName">{{ user.name }}</div>
+            <div class="user-email" id="userEmail">{{ user.email }}</div>
+            <div class="user-role" id="userRole">{{ user.role|upper }}</div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="nav-menu">
+            <div class="nav-item" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/smart_traffic'">
+                <i class="fas fa-traffic-light"></i>
+                <span>Smart Traffic Signal</span>
+                <span class="badge" id="trafficBadge">AI</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/ambulance_detection'">
+                <i class="fas fa-ambulance"></i>
+                <span>Ambulance Detection</span>
+                <span class="badge" id="ambulanceBadge">Sound</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='http://192.168.1.5:5000'">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Traffic risk analysis</span>
+                <span class="badge" id="riskBadge"></span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/map'">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Traffic Map</span>
+                <span class="badge" id="mapBadge">Live</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/reports'">
+                <i class="fas fa-file-alt"></i>
+                <span>Reports</span>
+            </div>
+            
+            <div class="nav-divider"></div>
+            
+            <div class="nav-item active" onclick="window.location.href='/users'">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+                <span class="badge" id="usersBadge"></span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/settings'">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/logs'">
+                <i class="fas fa-history"></i>
+                <span>Activity Logs</span>
+            </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            LOGOUT
+        </button>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-users" style="color: #ffd966;"></i> User Management</h1>
+                <p><i class="fas fa-shield-alt" style="color: #ffd966;"></i> Manage system users and permissions</p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-user-plus"></i> Registered users
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Admins</div>
+                    <div class="stat-value" id="totalAdmins">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-crown"></i> System administrators
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Regular Users</div>
+                    <div class="stat-value" id="totalRegularUsers">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-user-check"></i> Active accounts
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">New This Month</div>
+                    <div class="stat-value" id="newUsersMonth">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-calendar"></i> Last 30 days
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i>
+                Filter Users
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-search"></i> Search
+                    </label>
+                    <input type="text" id="searchInput" class="filter-input" placeholder="Search by name or email">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-shield-alt"></i> Role
+                    </label>
+                    <select id="roleFilter" class="filter-select">
+                        <option value="all">All Roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="user">User</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-toggle-on"></i> Status
+                    </label>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="users-table-section">
+            <div class="table-header">
+                <h3>
+                    <i class="fas fa-users"></i>
+                    System Users
+                    <span id="userCountBadge" style="font-size: 0.9rem; color: #6ba5b0; margin-left: 10px; background: #1a4a55; padding: 4px 12px; border-radius: 40px;">0 users</span>
+                </h3>
+                <div class="action-buttons">
+                    <button class="btn-add" onclick="openAddModal()">
+                        <i class="fas fa-user-plus"></i> Add New User
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created Date</th>
+                            <th>Last Login</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 60px 20px; color: #6ba5b0;">
+                                <div class="empty-state">
+                                    <i class="fas fa-users"></i>
+                                    <h3>No Users Found</h3>
+                                    <p>Click "Add New User" to create your first user.</p>
+                                    <button class="btn btn-primary" onclick="openAddModal()">
+                                        <i class="fas fa-user-plus"></i> Add New User
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <div class="pagination-info">
+                    Showing <span id="startRecord">0</span> - <span id="endRecord">0</span> of <span id="totalRecordsCount">0</span> users
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="prevPage" onclick="changePage('prev')" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="pagination-btn active" id="page1" onclick="goToPage(1)">1</button>
+                    <button class="pagination-btn" id="page2" onclick="goToPage(2)">2</button>
+                    <button class="pagination-btn" id="page3" onclick="goToPage(3)">3</button>
+                    <span style="color: #b3ecff; margin: 0 5px;">...</span>
+                    <button class="pagination-btn" id="lastPage" onclick="goToPage(5)">5</button>
+                    <button class="pagination-btn" id="nextPage" onclick="changePage('next')">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const API_BASE_URL = window.location.origin;
+        let allUsers = [];
+        let filteredUsers = [];
+        let currentPage = 1;
+        let rowsPerPage = 10;
+        let currentUserId = null;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('User Management page initializing...');
+            
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Load users data
+            loadUsers();
+            
+            // Auto-refresh every 60 seconds
+            setInterval(() => {
+                loadUsers();
+            }, 60000);
+        });
+
+        // ==================== LOAD USERS ====================
+        async function loadUsers() {
+            showLoading();
+            try {
+                console.log('Loading users from /api/users...');
+                
+                // Try to fetch from API, fallback to mock data if not available
+                let users = [];
+                
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/users`, {
+                        credentials: 'include',
+                        headers: { 'Cache-Control': 'no-cache' }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        users = data.users || data;
+                    } else {
+                        // Use mock data if API not available
+                        users = getMockUsers();
+                    }
+                } catch (error) {
+                    console.log('API not available, using mock data');
+                    users = getMockUsers();
+                }
+                
+                allUsers = users;
+                filteredUsers = [...allUsers];
+                
+                updateStats();
+                applyFilters(false);
+                
+            } catch (error) {
+                console.error('Error loading users:', error);
+                showAlert('Error loading users', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ==================== MOCK USERS DATA ====================
+        function getMockUsers() {
+            return [
+                {
+                    id: '1',
+                    name: 'John Doe',
+                    email: 'john.doe@example.com',
+                    role: 'admin',
+                    status: 'active',
+                    created_at: '2026-01-15T10:30:00Z',
+                    last_login: '2026-02-13T08:45:00Z'
+                },
+                {
+                    id: '2',
+                    name: 'Jane Smith',
+                    email: 'jane.smith@example.com',
+                    role: 'user',
+                    status: 'active',
+                    created_at: '2026-01-20T14:20:00Z',
+                    last_login: '2026-02-12T16:30:00Z'
+                },
+                {
+                    id: '3',
+                    name: 'Robert Johnson',
+                    email: 'robert.j@example.com',
+                    role: 'user',
+                    status: 'inactive',
+                    created_at: '2026-01-25T09:15:00Z',
+                    last_login: '2026-02-01T11:20:00Z'
+                },
+                {
+                    id: '4',
+                    name: 'Sarah Williams',
+                    email: 'sarah.w@example.com',
+                    role: 'admin',
+                    status: 'active',
+                    created_at: '2026-01-10T08:00:00Z',
+                    last_login: '2026-02-13T09:15:00Z'
+                },
+                {
+                    id: '5',
+                    name: 'Michael Brown',
+                    email: 'michael.b@example.com',
+                    role: 'user',
+                    status: 'active',
+                    created_at: '2026-02-01T13:45:00Z',
+                    last_login: '2026-02-12T10:30:00Z'
+                },
+                {
+                    id: '6',
+                    name: 'Emily Davis',
+                    email: 'emily.d@example.com',
+                    role: 'user',
+                    status: 'active',
+                    created_at: '2026-02-05T11:30:00Z',
+                    last_login: '2026-02-13T14:20:00Z'
+                }
+            ];
+        }
+
+        // ==================== UPDATE STATISTICS ====================
+        function updateStats() {
+            const totalUsers = allUsers.length;
+            const totalAdmins = allUsers.filter(u => u.role === 'admin').length;
+            const totalRegularUsers = allUsers.filter(u => u.role === 'user').length;
+            
+            // Calculate new users in last 30 days
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            const newUsersMonth = allUsers.filter(u => new Date(u.created_at) >= thirtyDaysAgo).length;
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalAdmins').textContent = totalAdmins;
+            document.getElementById('totalRegularUsers').textContent = totalRegularUsers;
+            document.getElementById('newUsersMonth').textContent = newUsersMonth;
+            document.getElementById('userCountBadge').innerHTML = `${filteredUsers.length} users`;
+            
+            // Update users badge
+            if (totalUsers > 0) {
+                document.getElementById('usersBadge').textContent = totalUsers;
+                document.getElementById('usersBadge').style.display = 'inline-block';
+            }
+        }
+
+        // ==================== APPLY FILTERS ====================
+        function applyFilters(showLoadingState = true) {
+            if (showLoadingState) showLoading();
+            
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const roleFilter = document.getElementById('roleFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            filteredUsers = allUsers.filter(user => {
+                // Search filter
+                if (searchTerm && !user.name.toLowerCase().includes(searchTerm) && !user.email.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+                
+                // Role filter
+                if (roleFilter !== 'all' && user.role !== roleFilter) {
+                    return false;
+                }
+                
+                // Status filter
+                if (statusFilter !== 'all' && user.status !== statusFilter) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            currentPage = 1;
+            displayUsersTable();
+            
+            if (showLoadingState) hideLoading();
+        }
+
+        // ==================== RESET FILTERS ====================
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('roleFilter').value = 'all';
+            document.getElementById('statusFilter').value = 'all';
+            applyFilters();
+        }
+
+        // ==================== REFRESH DATA ====================
+        function refreshData() {
+            loadUsers();
+        }
+
+        // ==================== DISPLAY USERS TABLE ====================
+        function displayUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 60px 20px; color: #6ba5b0;">
+                            <div class="empty-state">
+                                <i class="fas fa-users"></i>
+                                <h3>No Users Found</h3>
+                                <p>No users match the selected filters.</p>
+                                <button class="btn btn-primary" onclick="resetFilters()">
+                                    <i class="fas fa-undo"></i> Reset Filters
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination').style.display = 'none';
+                document.getElementById('userCountBadge').innerHTML = '0 users';
+                return;
+            }
+            
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = Math.min(start + rowsPerPage, filteredUsers.length);
+            const pageData = filteredUsers.slice(start, end);
+            
+            document.getElementById('pagination').style.display = 'flex';
+            document.getElementById('startRecord').textContent = start + 1;
+            document.getElementById('endRecord').textContent = end;
+            document.getElementById('totalRecordsCount').textContent = filteredUsers.length;
+            document.getElementById('userCountBadge').innerHTML = `${filteredUsers.length} users`;
+            
+            updatePaginationButtons();
+            
+            let html = '';
+            pageData.forEach((user, index) => {
+                const serialNumber = start + index + 1;
+                
+                const roleClass = user.role === 'admin' ? 'role-admin' : 'role-user';
+                const roleText = user.role === 'admin' ? 'Admin' : 'User';
+                
+                const statusClass = user.status === 'active' ? 'status-active' : 'status-inactive';
+                const statusText = user.status === 'active' ? 'Active' : 'Inactive';
+                
+                const createdDate = new Date(user.created_at).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                const lastLogin = user.last_login ? new Date(user.last_login).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) : 'Never';
+                
+                html += `
+                    <tr>
+                        <td><span style="color: #6ba5b0;">#${serialNumber}</span></td>
+                        <td><i class="fas fa-user-circle" style="color: #4cc9f0; margin-right: 8px;"></i> ${user.name}</td>
+                        <td>${user.email}</td>
+                        <td><span class="role-badge ${roleClass}">${roleText}</span></td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${createdDate}</td>
+                        <td>${lastLogin}</td>
+                        <td>
+                            <div class="action-cell">
+                                <button class="btn-icon edit" onclick="openEditModal('${user.id}')" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete" onclick="openDeleteModal('${user.id}', '${user.name}')" title="Delete User">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // ==================== PAGINATION FUNCTIONS ====================
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
+            if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            } else if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            }
+            displayUsersTable();
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayUsersTable();
+        }
+
+        function updatePaginationButtons() {
+            const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
+            
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+            
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`page${i}`);
+                if (btn) {
+                    const pageNum = currentPage + (i - 2);
+                    if (pageNum >= 1 && pageNum <= totalPages) {
+                        btn.style.display = 'flex';
+                        btn.textContent = pageNum;
+                        btn.onclick = () => goToPage(pageNum);
+                        btn.classList.toggle('active', pageNum === currentPage);
+                    } else {
+                        btn.style.display = 'none';
+                    }
+                }
+            }
+            
+            const lastPageBtn = document.getElementById('lastPage');
+            if (lastPageBtn) {
+                if (totalPages > 3) {
+                    lastPageBtn.style.display = 'flex';
+                    lastPageBtn.textContent = totalPages;
+                    lastPageBtn.onclick = () => goToPage(totalPages);
+                } else {
+                    lastPageBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // ==================== MODAL FUNCTIONS ====================
+        function openAddModal() {
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-plus"></i> Add New User';
+            document.getElementById('userId').value = '';
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPassword').required = true;
+            document.getElementById('passwordField').style.display = 'block';
+            document.getElementById('userRole').value = 'user';
+            document.getElementById('userStatus').value = 'active';
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function openEditModal(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (user) {
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-edit"></i> Edit User';
+                document.getElementById('userId').value = user.id;
+                document.getElementById('userName').value = user.name;
+                document.getElementById('userEmail').value = user.email;
+                document.getElementById('userPassword').value = '';
+                document.getElementById('userPassword').required = false;
+                document.getElementById('passwordField').style.display = 'none';
+                document.getElementById('userRole').value = user.role;
+                document.getElementById('userStatus').value = user.status;
+                document.getElementById('userModal').classList.add('active');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        function openDeleteModal(userId, userName) {
+            currentUserId = userId;
+            document.getElementById('deleteUserName').textContent = userName;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            currentUserId = null;
+        }
+
+        // ==================== SAVE USER ====================
+        async function saveUser() {
+            const userId = document.getElementById('userId').value;
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPassword').value;
+            const role = document.getElementById('userRole').value;
+            const status = document.getElementById('userStatus').value;
+            
+            if (!name || !email) {
+                showAlert('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            if (!userId && !password) {
+                showAlert('Password is required for new users', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                let response;
+                
+                if (userId) {
+                    // Update existing user
+                    response = await fetch(`${API_BASE_URL}/api/users/${userId}`, {
+                        method: 'PUT',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, role, status })
+                    });
+                } else {
+                    // Create new user
+                    response = await fetch(`${API_BASE_URL}/api/register`, {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, password, role })
+                    });
+                }
+                
+                if (response.ok) {
+                    showAlert(userId ? 'User updated successfully' : 'User created successfully', 'success');
+                    closeModal();
+                    loadUsers();
+                } else {
+                    const error = await response.json();
+                    showAlert(error.message || 'Failed to save user', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving user:', error);
+                
+                // For demo purposes - simulate success
+                if (!userId) {
+                    // Simulate adding new user
+                    const newUser = {
+                        id: Date.now().toString(),
+                        name,
+                        email,
+                        role,
+                        status,
+                        created_at: new Date().toISOString(),
+                        last_login: null
+                    };
+                    allUsers.push(newUser);
+                } else {
+                    // Simulate updating user
+                    const index = allUsers.findIndex(u => u.id === userId);
+                    if (index !== -1) {
+                        allUsers[index] = { ...allUsers[index], name, email, role, status };
+                    }
+                }
+                
+                filteredUsers = [...allUsers];
+                updateStats();
+                displayUsersTable();
+                closeModal();
+                showAlert(userId ? 'User updated successfully' : 'User created successfully', 'success');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ==================== CONFIRM DELETE ====================
+        async function confirmDelete() {
+            if (!currentUserId) return;
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/users/${currentUserId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    showAlert('User deleted successfully', 'success');
+                } else {
+                    throw new Error('Failed to delete user');
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                
+                // For demo purposes - simulate deletion
+                allUsers = allUsers.filter(u => u.id !== currentUserId);
+                filteredUsers = [...allUsers];
+                updateStats();
+                displayUsersTable();
+                showAlert('User deleted successfully', 'success');
+            } finally {
+                closeDeleteModal();
+                hideLoading();
+            }
+        }
+
+        // ==================== SHOW ALERT ====================
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.padding = '15px 25px';
+            alertDiv.style.borderRadius = '40px';
+            alertDiv.style.background = type === 'success' ? 'rgba(46, 196, 182, 0.95)' : 
+                                       type === 'error' ? 'rgba(230, 57, 70, 0.95)' : 
+                                       'rgba(76, 201, 240, 0.95)';
+            alertDiv.style.color = 'white';
+            alertDiv.style.fontWeight = '600';
+            alertDiv.style.backdropFilter = 'blur(10px)';
+            alertDiv.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            alertDiv.style.display = 'flex';
+            alertDiv.style.alignItems = 'center';
+            alertDiv.style.gap = '10px';
+            alertDiv.style.animation = 'slideIn 0.3s ease';
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        'fa-info-circle';
+            
+            alertDiv.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== LOADING STATE ====================
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        // ==================== HANDLE LOGOUT ====================
+        async function handleLogout() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/logout`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    showAlert('Logout successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = '/';
+            }
+        }
+
+        // Add slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

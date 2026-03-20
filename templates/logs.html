@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Risk Analysis · Activity Logs</title>
+    
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: Inter Professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Socket.IO for real-time logs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.js"></script>
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a2e38;
+            background-image: radial-gradient(circle at 30% 40%, #1d4e5a, #0a2a30);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ==================== LEFT SIDEBAR NAVIGATION ==================== */
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-right: 1px solid rgba(90, 190, 200, 0.25);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            animation: slideInLeft 0.5s ease;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 10px;
+        }
+
+        .sidebar-logo i {
+            background: #1a6c7c;
+            padding: 12px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px #32a1b5;
+            border: 2px solid #4cc9f0;
+        }
+
+        .sidebar-logo span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-profile {
+            background: rgba(15, 42, 48, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #4cc9f0;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: #1a6c7c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            border: 3px solid #ffd966;
+        }
+
+        .user-avatar i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .user-name {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            color: #6ba5b0;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(76, 201, 240, 0.2);
+            padding: 5px 15px;
+            border-radius: 40px;
+            border: 1px solid #4cc9f0;
+            color: #ffd966;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #b3ecff;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item i {
+            width: 20px;
+            color: #4cc9f0;
+            font-size: 1.1rem;
+        }
+
+        .nav-item span {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            background: #e63946;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .nav-item:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #4cc9f0;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(46, 196, 182, 0.2);
+            border-color: #2ec4b6;
+        }
+
+        .nav-item.active i {
+            color: #ffd966;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #4cc9f0, transparent);
+            margin: 20px 0;
+        }
+
+        .logout-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            border: 1px solid #ff9999;
+        }
+
+        .logout-btn:hover {
+            background: #ff5757;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        /* ==================== MAIN CONTENT AREA ==================== */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            animation: fadeIn 0.8s ease;
+            min-height: 100vh;
+            width: calc(100% - 280px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Page Header */
+        .page-header {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #b3ecff;
+            font-size: 0.95rem;
+        }
+
+        .date-badge {
+            background: rgba(76, 201, 240, 0.2);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #4cc9f0;
+            box-shadow: 0 15px 30px rgba(76, 201, 240, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(76, 201, 240, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon i {
+            font-size: 2rem;
+            color: #4cc9f0;
+        }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #b3ecff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .stat-trend {
+            color: #2ec4b6;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .filter-title {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-title i {
+            color: #ffd966;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: #b3ecff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-input {
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        .filter-select {
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234cc9f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            padding-right: 45px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #2f7a5a, #1e5a4a);
+            color: white;
+            border-color: #4cc9f0;
+        }
+
+        .btn-primary:hover {
+            background: #2ec4b6;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(46, 196, 182, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b3ecff;
+            border: 2px solid #4cc9f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #ffd966;
+            color: #ffd966;
+        }
+
+        .btn-danger {
+            background: #e63946;
+            color: white;
+            border: 1px solid #ff9999;
+        }
+
+        .btn-danger:hover {
+            background: #ff5757;
+        }
+
+        .btn-success {
+            background: #2f7a5a;
+            color: white;
+            border: 1px solid #2ec4b6;
+        }
+
+        .btn-success:hover {
+            background: #2ec4b6;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* Activity Chart */
+        .chart-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-header h3 i {
+            color: #ffd966;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Logs Table */
+        .logs-table-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-header h3 i {
+            color: #ffd966;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: rgba(15, 42, 48, 0.8);
+            color: #b3ecff;
+            border: 1px solid #4cc9f0;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-export:hover {
+            background: #4cc9f0;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-export-danger:hover {
+            background: #e63946;
+            border-color: #e63946;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 10px;
+            color: #b3ecff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #1f6a78;
+            white-space: nowrap;
+            background: rgba(15, 42, 48, 0.6);
+        }
+
+        td {
+            padding: 15px 10px;
+            color: white;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(31, 106, 120, 0.3);
+        }
+
+        tr:hover td {
+            background: rgba(76, 201, 240, 0.05);
+        }
+
+        /* Log Level Badges */
+        .level-badge {
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .level-info {
+            background: rgba(76, 201, 240, 0.2);
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+        }
+
+        .level-success {
+            background: rgba(46, 196, 182, 0.2);
+            border: 1px solid #2ec4b6;
+            color: #9ae6b4;
+        }
+
+        .level-warning {
+            background: rgba(255, 179, 71, 0.2);
+            border: 1px solid #ffb347;
+            color: #ffd966;
+        }
+
+        .level-error {
+            background: rgba(230, 57, 70, 0.2);
+            border: 1px solid #e63946;
+            color: #ff9999;
+        }
+
+        .level-critical {
+            background: rgba(128, 0, 0, 0.2);
+            border: 1px solid #8b0000;
+            color: #ffb3b3;
+        }
+
+        /* Category Badges */
+        .category-badge {
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            background: rgba(15, 42, 48, 0.8);
+            border: 1px solid #1f6a78;
+            color: #b3ecff;
+        }
+
+        /* Real-time Indicator */
+        .realtime-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2ec4b6;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: #2ec4b6;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pagination-info {
+            color: #b3ecff;
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            background: transparent;
+            border: 1px solid #1f6a78;
+            color: #b3ecff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #4cc9f0;
+            border-color: #4cc9f0;
+            color: white;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.active {
+            background: #4cc9f0;
+            border-color: #4cc9f0;
+            color: white;
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 35, 40, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-spinner-large {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(76, 201, 240, 0.3);
+            border-radius: 50%;
+            border-top-color: #4cc9f0;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-spinner-small {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6ba5b0;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #4cc9f0;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #b3ecff;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            margin-bottom: 25px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #4cc9f0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 350px;
+        }
+
+        .toast.success {
+            border-left-color: #2ec4b6;
+        }
+
+        .toast.error {
+            border-left-color: #e63946;
+        }
+
+        .toast.warning {
+            border-left-color: #ffb347;
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .toast-message {
+            color: #b3ecff;
+            font-size: 0.85rem;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                width: calc(100% - 240px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1000;
+                transition: transform 0.3s;
+                width: 280px;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .text-warning { color: #ffd966; }
+        .text-info { color: #b3ecff; }
+        .text-success { color: #2ec4b6; }
+        .text-danger { color: #e63946; }
+        .mt-4 { margin-top: 20px; }
+        .mb-4 { margin-bottom: 20px; }
+        .ml-2 { margin-left: 8px; }
+        .mr-2 { margin-right: 8px; }
+        .w-100 { width: 100%; }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner-large"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <div class="sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <i class="fas fa-traffic-light"></i>
+            <span>Smart Traffic System</span>
+        </div>
+
+        <!-- User Profile -->
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="user-name" id="userName">{{ user.name }}</div>
+            <div class="user-email" id="userEmail">{{ user.email }}</div>
+            <div class="user-role" id="userRole">{{ user.role|upper }}</div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="nav-menu">
+            <div class="nav-item" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/smart_traffic'">
+                <i class="fas fa-traffic-light"></i>
+                <span>Smart Traffic Signal</span>
+                <span class="badge" id="trafficBadge">AI</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/ambulance_detection'">
+                <i class="fas fa-ambulance"></i>
+                <span>Ambulance Detection</span>
+                <span class="badge" id="ambulanceBadge">Sound</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='http://192.168.1.5:5000'">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Traffic risk analysis</span>
+                <span class="badge" id="riskBadge"></span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/map'">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Traffic Map</span>
+                <span class="badge" id="mapBadge">Live</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/reports'">
+                <i class="fas fa-file-alt"></i>
+                <span>Reports</span>
+            </div>
+            
+            <div class="nav-divider"></div>
+            
+            <div class="nav-item" onclick="window.location.href='/users'">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+                <span class="badge" id="usersBadge"></span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/settings'">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+            <div class="nav-item active" onclick="window.location.href='/logs'">
+                <i class="fas fa-history"></i>
+                <span>Activity Logs</span>
+                <span class="badge" id="logsBadge">12</span>
+            </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            LOGOUT
+        </button>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-history" style="color: #ffd966;"></i> Activity Logs</h1>
+                <p><i class="fas fa-shield-alt" style="color: #ffd966;"></i> Real-time system activity monitoring and audit trails</p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Logs</div>
+                    <div class="stat-value" id="totalLogs">1,284</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-chart-line"></i> Last 30 days
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Errors</div>
+                    <div class="stat-value" id="errorCount">23</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i> +2 today
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">User Actions</div>
+                    <div class="stat-value" id="userActions">847</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-user"></i> 12 users
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">System Events</div>
+                    <div class="stat-value" id="systemEvents">414</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-cog"></i> 8 services
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i>
+                Filter Logs
+                <span class="realtime-indicator">
+                    <span class="pulse-dot"></span>
+                    Real-time
+                </span>
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-search"></i> Search
+                    </label>
+                    <input type="text" id="searchInput" class="filter-input" placeholder="Search logs..." onkeyup="debounceFilter()">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-tag"></i> Log Level
+                    </label>
+                    <select id="levelFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="all">All Levels</option>
+                        <option value="info">Info</option>
+                        <option value="success">Success</option>
+                        <option value="warning">Warning</option>
+                        <option value="error">Error</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-folder"></i> Category
+                    </label>
+                    <select id="categoryFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="all">All Categories</option>
+                        <option value="auth">Authentication</option>
+                        <option value="user">User Management</option>
+                        <option value="traffic">Traffic Analysis</option>
+                        <option value="system">System</option>
+                        <option value="api">API Calls</option>
+                        <option value="database">Database</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-user"></i> User
+                    </label>
+                    <select id="userFilter" class="filter-select" onchange="applyFilters()">
+                        <option value="all">All Users</option>
+                        <option value="admin">admin@trafficanalysis.com</option>
+                        <option value="john">john.doe@example.com</option>
+                        <option value="jane">jane.smith@example.com</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-calendar"></i> Date Range
+                    </label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="date" id="startDate" class="filter-input" style="flex: 1;">
+                        <span style="color: #b3ecff;">to</span>
+                        <input type="date" id="endDate" class="filter-input" style="flex: 1;">
+                    </div>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button class="btn btn-secondary" onclick="refreshLogs()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="btn btn-danger" onclick="clearAllLogs()" style="margin-left: auto;">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+        </div>
+
+        <!-- Activity Chart -->
+        <div class="chart-section">
+            <div class="chart-header">
+                <h3><i class="fas fa-chart-line"></i> Activity Timeline (Last 7 Days)</h3>
+                <div style="display: flex; gap: 15px;">
+                    <span style="color: #b3ecff; font-size: 0.85rem;">
+                        <i class="fas fa-circle" style="color: #4cc9f0;"></i> Info
+                    </span>
+                    <span style="color: #b3ecff; font-size: 0.85rem;">
+                        <i class="fas fa-circle" style="color: #ffb347;"></i> Warning
+                    </span>
+                    <span style="color: #b3ecff; font-size: 0.85rem;">
+                        <i class="fas fa-circle" style="color: #e63946;"></i> Error
+                    </span>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Logs Table -->
+        <div class="logs-table-section">
+            <div class="table-header">
+                <h3>
+                    <i class="fas fa-list"></i>
+                    System Activity Logs
+                    <span id="logCountBadge" style="font-size: 0.9rem; color: #6ba5b0; margin-left: 10px; background: #1a4a55; padding: 4px 12px; border-radius: 40px;">1,284 logs</span>
+                </h3>
+                <div class="export-buttons">
+                    <button class="btn-export" onclick="exportToCSV()">
+                        <i class="fas fa-file-csv"></i> CSV
+                    </button>
+                    <button class="btn-export" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                    <button class="btn-export" onclick="exportToJSON()">
+                        <i class="fas fa-file-code"></i> JSON
+                    </button>
+                    <button class="btn-export btn-export-danger" onclick="downloadSystemLogs()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="logsTable">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Level</th>
+                            <th>Category</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- Logs will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <div class="pagination-info">
+                    Showing <span id="startRecord">1</span> - <span id="endRecord">15</span> of <span id="totalRecordsCount">1,284</span> logs
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="prevPage" onclick="changePage('prev')" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="pagination-btn active" id="page1" onclick="goToPage(1)">1</button>
+                    <button class="pagination-btn" id="page2" onclick="goToPage(2)">2</button>
+                    <button class="pagination-btn" id="page3" onclick="goToPage(3)">3</button>
+                    <span style="color: #b3ecff; margin: 0 5px;">...</span>
+                    <button class="pagination-btn" id="lastPage" onclick="goToPage(86)">86</button>
+                    <button class="pagination-btn" id="nextPage" onclick="changePage('next')">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const API_BASE_URL = window.location.origin;
+        let socket = null;
+        let activityChart = null;
+        let allLogs = [];
+        let filteredLogs = [];
+        let currentPage = 1;
+        let rowsPerPage = 15;
+        let searchTimeout = null;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Activity Logs page initializing...');
+            
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Set default date range (last 7 days)
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 7);
+            document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+            document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+            
+            // Initialize Socket.IO
+            initSocketIO();
+            
+            // Initialize chart
+            initActivityChart();
+            
+            // Load sample logs
+            loadSampleLogs();
+            
+            // Start real-time updates
+            startRealTimeUpdates();
+        });
+
+        // ==================== SOCKET.IO INITIALIZATION ====================
+        function initSocketIO() {
+            try {
+                socket = io(API_BASE_URL);
+                
+                socket.on('connect', function() {
+                    console.log('Socket.IO connected - Real-time logs enabled');
+                    showToast('Real-time activity monitoring active', 'success');
+                });
+                
+                socket.on('new_log', function(log) {
+                    console.log('New log received:', log);
+                    addNewLog(log);
+                });
+                
+                socket.on('log_update', function(data) {
+                    console.log('Log update:', data);
+                    updateLogStats(data);
+                });
+                
+                socket.on('disconnect', function() {
+                    console.log('Socket.IO disconnected');
+                    showToast('Real-time updates paused', 'warning');
+                });
+                
+            } catch (error) {
+                console.error('Socket.IO connection failed:', error);
+            }
+        }
+
+        // ==================== INITIALIZE ACTIVITY CHART ====================
+        function initActivityChart() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+            
+            activityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [
+                        {
+                            label: 'Info',
+                            data: [45, 52, 38, 41, 58, 32, 44],
+                            borderColor: '#4cc9f0',
+                            backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Warning',
+                            data: [12, 19, 15, 17, 14, 10, 8],
+                            borderColor: '#ffb347',
+                            backgroundColor: 'rgba(255, 179, 71, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Error',
+                            data: [5, 8, 6, 9, 7, 4, 3],
+                            borderColor: '#e63946',
+                            backgroundColor: 'rgba(230, 57, 70, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#0a2e38',
+                            titleColor: '#b3ecff',
+                            bodyColor: '#e6f7ff',
+                            borderColor: '#4cc9f0',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(76, 201, 240, 0.1)'
+                            },
+                            ticks: {
+                                color: '#6ba5b0',
+                                stepSize: 10
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#b3ecff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== LOAD SAMPLE LOGS ====================
+        function loadSampleLogs() {
+            allLogs = generateSampleLogs(200);
+            filteredLogs = [...allLogs];
+            displayLogs();
+            updateStats();
+        }
+
+        function generateSampleLogs(count) {
+            const logs = [];
+            const levels = ['info', 'success', 'warning', 'error', 'critical'];
+            const categories = ['auth', 'user', 'traffic', 'system', 'api', 'database'];
+            const users = ['admin@trafficanalysis.com', 'john.doe@example.com', 'jane.smith@example.com', 'system'];
+            const actions = {
+                auth: ['Login successful', 'Login failed', 'Logout', 'Password changed', '2FA enabled'],
+                user: ['User created', 'User updated', 'User deleted', 'Role changed', 'Permissions updated'],
+                traffic: ['Video processed', 'Risk analysis completed', 'Alert triggered', 'Report generated', 'Data exported'],
+                system: ['Service started', 'Service stopped', 'Configuration updated', 'Backup completed', 'Update installed'],
+                api: ['API key generated', 'API key revoked', 'API call', 'Rate limit exceeded', 'Endpoint accessed'],
+                database: ['Query executed', 'Record inserted', 'Record updated', 'Record deleted', 'Backup created']
+            };
+            const ips = ['192.168.1.1', '192.168.1.2', '10.0.0.1', '172.16.0.1', '8.8.8.8'];
+            
+            for (let i = 0; i < count; i++) {
+                const level = levels[Math.floor(Math.random() * levels.length)];
+                const category = categories[Math.floor(Math.random() * categories.length)];
+                const user = users[Math.floor(Math.random() * users.length)];
+                const action = actions[category][Math.floor(Math.random() * actions[category].length)];
+                const ip = ips[Math.floor(Math.random() * ips.length)];
+                
+                const date = new Date();
+                date.setMinutes(date.getMinutes() - Math.floor(Math.random() * 10080)); // Last 7 days
+                
+                logs.push({
+                    id: i + 1,
+                    timestamp: date.toISOString(),
+                    level: level,
+                    category: category,
+                    user: user,
+                    action: action,
+                    details: generateDetails(category, action),
+                    ip: ip,
+                    duration: Math.floor(Math.random() * 500) + 'ms',
+                    status: Math.random() > 0.1 ? 'success' : 'failed'
+                });
+            }
+            
+            return logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        }
+
+        function generateDetails(category, action) {
+            const details = {
+                auth: 'Authentication attempt from Chrome on Windows',
+                user: 'User account modification in admin panel',
+                traffic: 'Video analysis completed with 98% confidence',
+                system: 'System health check passed, all services running',
+                api: 'API request processed in 234ms',
+                database: 'MongoDB query executed successfully'
+            };
+            return details[category] || 'Operation completed successfully';
+        }
+
+        // ==================== REAL-TIME UPDATES ====================
+        function startRealTimeUpdates() {
+            // Simulate real-time logs every 30 seconds
+            setInterval(() => {
+                const newLog = generateSampleLogs(1)[0];
+                newLog.timestamp = new Date().toISOString();
+                addNewLog(newLog);
+                
+                // Update badge
+                const badge = document.getElementById('logsBadge');
+                const currentCount = parseInt(badge.textContent) || 0;
+                badge.textContent = currentCount + 1;
+                
+                // Show toast notification
+                showToast(`New ${newLog.level} log: ${newLog.action}`, newLog.level);
+                
+                // Play sound for errors
+                if (newLog.level === 'error' || newLog.level === 'critical') {
+                    playAlertSound();
+                }
+            }, 30000);
+        }
+
+        function addNewLog(log) {
+            allLogs.unshift(log);
+            
+            // Keep only last 1000 logs
+            if (allLogs.length > 1000) {
+                allLogs.pop();
+            }
+            
+            // Re-apply filters
+            applyFilters(false);
+            
+            // Update chart
+            updateChartWithNewData(log);
+        }
+
+        function updateChartWithNewData(log) {
+            if (!activityChart) return;
+            
+            // This would update the chart with real data in production
+            // For demo, we'll just simulate an update
+            const datasets = activityChart.data.datasets;
+            const today = new Date().getDay();
+            
+            if (log.level === 'info') {
+                datasets[0].data[today] = (datasets[0].data[today] || 0) + 1;
+            } else if (log.level === 'warning') {
+                datasets[1].data[today] = (datasets[1].data[today] || 0) + 1;
+            } else if (log.level === 'error' || log.level === 'critical') {
+                datasets[2].data[today] = (datasets[2].data[today] || 0) + 1;
+            }
+            
+            activityChart.update();
+        }
+
+        // ==================== DISPLAY LOGS ====================
+        function displayLogs() {
+            const tbody = document.getElementById('logsTableBody');
+            
+            if (filteredLogs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 60px 20px; color: #6ba5b0;">
+                            <div class="empty-state">
+                                <i class="fas fa-history"></i>
+                                <h3>No Logs Found</h3>
+                                <p>No activity logs match your current filters.</p>
+                                <button class="btn btn-primary" onclick="resetFilters()">
+                                    <i class="fas fa-undo"></i> Reset Filters
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination').style.display = 'none';
+                document.getElementById('logCountBadge').innerHTML = '0 logs';
+                return;
+            }
+            
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = Math.min(start + rowsPerPage, filteredLogs.length);
+            const pageData = filteredLogs.slice(start, end);
+            
+            document.getElementById('pagination').style.display = 'flex';
+            document.getElementById('startRecord').textContent = start + 1;
+            document.getElementById('endRecord').textContent = end;
+            document.getElementById('totalRecordsCount').textContent = filteredLogs.length;
+            document.getElementById('logCountBadge').innerHTML = `${filteredLogs.length} logs`;
+            
+            updatePaginationButtons();
+            
+            let html = '';
+            pageData.forEach(log => {
+                const date = new Date(log.timestamp);
+                const timeString = date.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                
+                const levelClass = `level-${log.level}`;
+                const levelIcon = getLevelIcon(log.level);
+                
+                html += `
+                    <tr>
+                        <td style="white-space: nowrap;">
+                            <i class="fas fa-clock" style="color: #6ba5b0; margin-right: 8px;"></i>
+                            ${timeString}
+                        </td>
+                        <td>
+                            <span class="level-badge ${levelClass}">
+                                <i class="fas ${levelIcon}"></i> ${log.level.toUpperCase()}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="category-badge">
+                                <i class="fas ${getCategoryIcon(log.category)}"></i> ${formatCategory(log.category)}
+                            </span>
+                        </td>
+                        <td>
+                            <i class="fas fa-user-circle" style="color: #4cc9f0; margin-right: 8px;"></i>
+                            ${log.user}
+                        </td>
+                        <td>
+                            <strong style="color: white;">${log.action}</strong>
+                            <div style="color: #b3ecff; font-size: 0.8rem; margin-top: 4px;">
+                                ${log.details}
+                            </div>
+                        </td>
+                        <td>
+                            <span style="color: #b3ecff; font-size: 0.85rem;">
+                                ${log.ip}
+                            </span>
+                        </td>
+                        <td>
+                            <span style="color: #ffd966; font-weight: 600;">
+                                ${log.duration}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function getLevelIcon(level) {
+            switch(level) {
+                case 'info': return 'fa-info-circle';
+                case 'success': return 'fa-check-circle';
+                case 'warning': return 'fa-exclamation-triangle';
+                case 'error': return 'fa-exclamation-circle';
+                case 'critical': return 'fa-skull-crossbones';
+                default: return 'fa-circle';
+            }
+        }
+
+        function getCategoryIcon(category) {
+            switch(category) {
+                case 'auth': return 'fa-lock';
+                case 'user': return 'fa-user';
+                case 'traffic': return 'fa-traffic-light';
+                case 'system': return 'fa-server';
+                case 'api': return 'fa-code';
+                case 'database': return 'fa-database';
+                default: return 'fa-folder';
+            }
+        }
+
+        function formatCategory(category) {
+            return category.charAt(0).toUpperCase() + category.slice(1);
+        }
+
+        // ==================== FILTER FUNCTIONS ====================
+        function applyFilters(showLoadingState = true) {
+            if (showLoadingState) showLoading();
+            
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const levelFilter = document.getElementById('levelFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const userFilter = document.getElementById('userFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            filteredLogs = allLogs.filter(log => {
+                // Search filter
+                if (searchTerm) {
+                    const searchable = `${log.action} ${log.details} ${log.user} ${log.ip}`.toLowerCase();
+                    if (!searchable.includes(searchTerm)) return false;
+                }
+                
+                // Level filter
+                if (levelFilter !== 'all' && log.level !== levelFilter) return false;
+                
+                // Category filter
+                if (categoryFilter !== 'all' && log.category !== categoryFilter) return false;
+                
+                // User filter
+                if (userFilter !== 'all' && !log.user.includes(userFilter)) return false;
+                
+                // Date range filter
+                if (startDate && endDate) {
+                    const logDate = new Date(log.timestamp).toISOString().split('T')[0];
+                    if (logDate < startDate || logDate > endDate) return false;
+                }
+                
+                return true;
+            });
+            
+            currentPage = 1;
+            displayLogs();
+            updateStats();
+            
+            if (showLoadingState) hideLoading();
+        }
+
+        function debounceFilter() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => applyFilters(), 500);
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('levelFilter').value = 'all';
+            document.getElementById('categoryFilter').value = 'all';
+            document.getElementById('userFilter').value = 'all';
+            
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 7);
+            document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+            document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+            
+            applyFilters();
+        }
+
+        function refreshLogs() {
+            showToast('Refreshing logs...', 'info');
+            setTimeout(() => {
+                loadSampleLogs();
+                showToast('Logs refreshed successfully', 'success');
+            }, 1000);
+        }
+
+        function clearAllLogs() {
+            if (confirm('Are you sure you want to clear all activity logs? This action cannot be undone.')) {
+                allLogs = [];
+                filteredLogs = [];
+                displayLogs();
+                updateStats();
+                showToast('All logs have been cleared', 'warning');
+            }
+        }
+
+        // ==================== UPDATE STATISTICS ====================
+        function updateStats() {
+            const totalLogs = allLogs.length;
+            const errorLogs = allLogs.filter(l => l.level === 'error' || l.level === 'critical').length;
+            const userActions = allLogs.filter(l => l.category === 'user' || l.category === 'auth').length;
+            const systemEvents = allLogs.filter(l => l.category === 'system' || l.category === 'api').length;
+            
+            document.getElementById('totalLogs').textContent = totalLogs;
+            document.getElementById('errorCount').textContent = errorLogs;
+            document.getElementById('userActions').textContent = userActions;
+            document.getElementById('systemEvents').textContent = systemEvents;
+        }
+
+        function updateLogStats(data) {
+            // Update stats in real-time
+            if (data.total_logs) {
+                document.getElementById('totalLogs').textContent = data.total_logs;
+            }
+        }
+
+        // ==================== PAGINATION FUNCTIONS ====================
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredLogs.length / rowsPerPage);
+            if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            } else if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            }
+            displayLogs();
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayLogs();
+        }
+
+        function updatePaginationButtons() {
+            const totalPages = Math.ceil(filteredLogs.length / rowsPerPage);
+            
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+            document.getElementById('lastPage').textContent = totalPages;
+            document.getElementById('lastPage').onclick = () => goToPage(totalPages);
+            
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`page${i}`);
+                if (btn) {
+                    const pageNum = currentPage + (i - 2);
+                    if (pageNum >= 1 && pageNum <= totalPages) {
+                        btn.style.display = 'flex';
+                        btn.textContent = pageNum;
+                        btn.onclick = () => goToPage(pageNum);
+                        btn.classList.toggle('active', pageNum === currentPage);
+                    } else {
+                        btn.style.display = 'none';
+                    }
+                }
+            }
+        }
+
+        // ==================== EXPORT FUNCTIONS ====================
+        function exportToCSV() {
+            if (filteredLogs.length === 0) {
+                showToast('No logs to export', 'warning');
+                return;
+            }
+            
+            const headers = ['Timestamp', 'Level', 'Category', 'User', 'Action', 'Details', 'IP Address', 'Duration', 'Status'];
+            const csvData = filteredLogs.map(log => [
+                new Date(log.timestamp).toLocaleString(),
+                log.level.toUpperCase(),
+                formatCategory(log.category),
+                log.user,
+                log.action,
+                log.details,
+                log.ip,
+                log.duration,
+                log.status
+            ]);
+            
+            csvData.unshift(headers);
+            
+            let csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `activity_logs_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            
+            showToast(`Exported ${filteredLogs.length} logs to CSV`, 'success');
+        }
+
+        function exportToExcel() {
+            if (filteredLogs.length === 0) {
+                showToast('No logs to export', 'warning');
+                return;
+            }
+            
+            const exportData = filteredLogs.map((log, index) => ({
+                'ID': log.id,
+                'Timestamp': new Date(log.timestamp).toLocaleString(),
+                'Level': log.level.toUpperCase(),
+                'Category': formatCategory(log.category),
+                'User': log.user,
+                'Action': log.action,
+                'Details': log.details,
+                'IP Address': log.ip,
+                'Duration': log.duration,
+                'Status': log.status
+            }));
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            XLSX.utils.book_append_sheet(wb, ws, 'Activity Logs');
+            XLSX.writeFile(wb, `activity_logs_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            showToast(`Exported ${filteredLogs.length} logs to Excel`, 'success');
+        }
+
+        function exportToJSON() {
+            if (filteredLogs.length === 0) {
+                showToast('No logs to export', 'warning');
+                return;
+            }
+            
+            const exportData = filteredLogs.map(log => ({
+                ...log,
+                timestamp: new Date(log.timestamp).toISOString()
+            }));
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `activity_logs_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            
+            showToast(`Exported ${filteredLogs.length} logs to JSON`, 'success');
+        }
+
+        function downloadSystemLogs() {
+            // Create a comprehensive system log report
+            const report = {
+                generated_at: new Date().toISOString(),
+                total_logs: allLogs.length,
+                filtered_logs: filteredLogs.length,
+                statistics: {
+                    by_level: countByLevel(),
+                    by_category: countByCategory(),
+                    by_user: countByUser(),
+                    time_range: {
+                        start: document.getElementById('startDate').value,
+                        end: document.getElementById('endDate').value
+                    }
+                },
+                logs: filteredLogs.slice(0, 100) // Limit to 100 logs for performance
+            };
+            
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `system_logs_report_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            
+            showToast('System logs report downloaded', 'success');
+        }
+
+        function countByLevel() {
+            const counts = {};
+            filteredLogs.forEach(log => {
+                counts[log.level] = (counts[log.level] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function countByCategory() {
+            const counts = {};
+            filteredLogs.forEach(log => {
+                counts[log.category] = (counts[log.category] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function countByUser() {
+            const counts = {};
+            filteredLogs.forEach(log => {
+                counts[log.user] = (counts[log.user] || 0) + 1;
+            });
+            return counts;
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function playAlertSound() {
+            const audio = new Audio('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3');
+            audio.volume = 0.3;
+            audio.play().catch(e => console.log('Sound playback failed:', e));
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'fa-info-circle';
+            let title = 'Info';
+            
+            if (type === 'success') {
+                icon = 'fa-check-circle';
+                title = 'Success';
+            } else if (type === 'error') {
+                icon = 'fa-exclamation-circle';
+                title = 'Error';
+            } else if (type === 'warning') {
+                icon = 'fa-exclamation-triangle';
+                title = 'Warning';
+            }
+            
+            toast.innerHTML = `
+                <div class="toast-icon">
+                    <i class="fas ${icon}" style="color: ${type === 'success' ? '#2ec4b6' : type === 'error' ? '#e63946' : type === 'warning' ? '#ffb347' : '#4cc9f0'};"></i>
+                </div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        // ==================== HANDLE LOGOUT ====================
+        async function handleLogout() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/logout`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.ok) {
+                    showToast('Logout successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = '/';
+            }
+        }
+
+        // Add slideOutRight animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

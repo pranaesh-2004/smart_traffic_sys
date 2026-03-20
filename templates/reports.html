@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Risk Analysis · Reports</title>
+    
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: Inter Professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a2e38;
+            background-image: radial-gradient(circle at 30% 40%, #1d4e5a, #0a2a30);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ==================== LEFT SIDEBAR NAVIGATION - FIXED ==================== */
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-right: 1px solid rgba(90, 190, 200, 0.25);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            animation: slideInLeft 0.5s ease;
+            z-index: 100;
+            box-shadow: 5px 0 20px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 40px;
+            padding: 0 10px;
+        }
+
+        .sidebar-logo i {
+            background: #1a6c7c;
+            padding: 12px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px #32a1b5;
+            border: 2px solid #4cc9f0;
+        }
+
+        .sidebar-logo span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-profile {
+            background: rgba(15, 42, 48, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #4cc9f0;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: #1a6c7c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            border: 3px solid #ffd966;
+        }
+
+        .user-avatar i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .user-name {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            color: #6ba5b0;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .user-role {
+            display: inline-block;
+            background: rgba(76, 201, 240, 0.2);
+            padding: 5px 15px;
+            border-radius: 40px;
+            border: 1px solid #4cc9f0;
+            color: #ffd966;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #b3ecff;
+            border-radius: 15px;
+            margin-bottom: 5px;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-item i {
+            width: 20px;
+            color: #4cc9f0;
+            font-size: 1.1rem;
+        }
+
+        .nav-item span {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .nav-item .badge {
+            background: #e63946;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .nav-item:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #4cc9f0;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(46, 196, 182, 0.2);
+            border-color: #2ec4b6;
+        }
+
+        .nav-item.active i {
+            color: #ffd966;
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #4cc9f0, transparent);
+            margin: 20px 0;
+        }
+
+        .logout-btn {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            border: 1px solid #ff9999;
+        }
+
+        .logout-btn:hover {
+            background: #ff5757;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        /* ==================== MAIN CONTENT AREA - FIXED MARGIN ==================== */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            animation: fadeIn 0.8s ease;
+            min-height: 100vh;
+            width: calc(100% - 280px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .page-header {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #b3ecff;
+            font-size: 0.95rem;
+        }
+
+        .date-badge {
+            background: rgba(76, 201, 240, 0.2);
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .filter-title {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-title i {
+            color: #ffd966;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: #b3ecff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-input {
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        .filter-select {
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234cc9f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            padding-right: 45px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #2f7a5a, #1e5a4a);
+            color: white;
+            border-color: #4cc9f0;
+        }
+
+        .btn-primary:hover {
+            background: #2ec4b6;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(46, 196, 182, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b3ecff;
+            border: 2px solid #4cc9f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #ffd966;
+            color: #ffd966;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #4cc9f0;
+            box-shadow: 0 15px 30px rgba(76, 201, 240, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(76, 201, 240, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon i {
+            font-size: 2rem;
+            color: #4cc9f0;
+        }
+
+        .stat-details {
+            flex: 1;
+        }
+
+        .stat-label {
+            color: #b3ecff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .stat-trend {
+            color: #2ec4b6;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-header h3 i {
+            color: #ffd966;
+        }
+
+        .chart-header span {
+            color: #6ba5b0;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        /* Reports Table */
+        .reports-table-section {
+            background: rgba(10, 35, 40, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            color: #b3ecff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-header h3 i {
+            color: #ffd966;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: rgba(15, 42, 48, 0.8);
+            color: #b3ecff;
+            border: 1px solid #4cc9f0;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-export:hover {
+            background: #4cc9f0;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 10px;
+            color: #b3ecff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #1f6a78;
+            white-space: nowrap;
+            background: rgba(15, 42, 48, 0.6);
+        }
+
+        td {
+            padding: 15px 10px;
+            color: white;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(31, 106, 120, 0.3);
+        }
+
+        tr:hover td {
+            background: rgba(76, 201, 240, 0.05);
+        }
+
+        .risk-badge {
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .risk-critical {
+            background: rgba(230, 57, 70, 0.2);
+            border: 1px solid #e63946;
+            color: #ff9999;
+        }
+
+        .risk-high {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            color: #ffb3b3;
+        }
+
+        .risk-medium {
+            background: rgba(255, 183, 3, 0.2);
+            border: 1px solid #ffb703;
+            color: #ffd966;
+        }
+
+        .risk-low {
+            background: rgba(46, 196, 182, 0.2);
+            border: 1px solid #2ec4b6;
+            color: #9ae6b4;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pagination-info {
+            color: #b3ecff;
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination-btn {
+            background: transparent;
+            border: 1px solid #1f6a78;
+            color: #b3ecff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background: #4cc9f0;
+            border-color: #4cc9f0;
+            color: white;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.active {
+            background: #4cc9f0;
+            border-color: #4cc9f0;
+            color: white;
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 35, 40, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+
+        .loading-spinner-large {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(76, 201, 240, 0.3);
+            border-radius: 50%;
+            border-top-color: #4cc9f0;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        .loading-spinner-small {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6ba5b0;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #4cc9f0;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #b3ecff;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            margin-bottom: 25px;
+        }
+
+        .empty-state .btn {
+            background: #2f7a5a;
+            color: white;
+            border: 1px solid #4cc9f0;
+            padding: 12px 28px;
+            border-radius: 40px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .empty-state .btn:hover {
+            background: #2ec4b6;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(46, 196, 182, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+                width: calc(100% - 240px);
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1000;
+                transition: transform 0.3s;
+                width: 280px;
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Date Range Picker */
+        .date-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .text-warning { color: #ffd966; }
+        .text-info { color: #b3ecff; }
+        .text-success { color: #2ec4b6; }
+        .text-danger { color: #e63946; }
+        .mt-4 { margin-top: 20px; }
+        .mb-4 { margin-bottom: 20px; }
+        .ml-2 { margin-left: 8px; }
+        .mr-2 { margin-right: 8px; }
+        .w-100 { width: 100%; }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner-large"></div>
+    </div>
+
+    <!-- ==================== LEFT SIDEBAR - FIXED ==================== -->
+    <div class="sidebar">
+        <!-- Logo -->
+        <div class="sidebar-logo">
+            <i class="fas fa-traffic-light"></i>
+            <span>Smart Traffic System</span>
+        </div>
+
+        <!-- User Profile -->
+        <div class="user-profile">
+            <div class="user-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="user-name" id="userName">{{ user.name }}</div>
+            <div class="user-email" id="userEmail">{{ user.email }}</div>
+            <div class="user-role" id="userRole">{{ user.role|upper }}</div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="nav-menu">
+            <div class="nav-item" onclick="window.location.href='/dashboard'">
+                <i class="fas fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/smart_traffic'">
+                <i class="fas fa-traffic-light"></i>
+                <span>Smart Traffic Signal</span>
+                <span class="badge" id="trafficBadge">AI</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/ambulance_detection'">
+                <i class="fas fa-ambulance"></i>
+                <span>Ambulance Detection</span>
+                <span class="badge" id="ambulanceBadge">Sound</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='http://192.168.1.5:5000'">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Traffic risk analysis</span>
+                <span class="badge" id="riskBadge"></span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/map'">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Traffic Map</span>
+                <span class="badge" id="mapBadge">Live</span>
+            </div>
+            <div class="nav-item active" onclick="window.location.href='/reports'">
+                <i class="fas fa-file-alt"></i>
+                <span>Reports</span>
+            </div>
+            
+            <div class="nav-divider"></div>
+            
+            <div class="nav-item" onclick="window.location.href='/users'">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+                <span class="badge" id="usersBadge"></span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/settings'">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='/logs'">
+                <i class="fas fa-history"></i>
+                <span>Activity Logs</span>
+            </div>
+        </div>
+
+        <!-- Logout Button -->
+        <button class="logout-btn" onclick="handleLogout()">
+            <i class="fas fa-sign-out-alt"></i>
+            LOGOUT
+        </button>
+    </div>
+
+    <!-- ==================== MAIN CONTENT - FIXED MARGIN ==================== -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-file-alt" style="color: #ffd966;"></i> Traffic Reports</h1>
+                <p><i class="fas fa-shield-alt" style="color: #ffd966;"></i> Comprehensive analysis and export of traffic data</p>
+            </div>
+            <div class="date-badge">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-title">
+                <i class="fas fa-filter"></i>
+                Filter Reports
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-calendar"></i> Date Range
+                    </label>
+                    <div class="date-range">
+                        <input type="date" id="startDate" class="filter-input" style="flex: 1;">
+                        <span style="color: #b3ecff;">to</span>
+                        <input type="date" id="endDate" class="filter-input" style="flex: 1;">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-exclamation-triangle"></i> Risk Level
+                    </label>
+                    <select id="riskFilter" class="filter-select">
+                        <option value="all">All Risk Levels</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-map-marker-alt"></i> Location
+                    </label>
+                    <input type="text" id="locationFilter" class="filter-input" placeholder="Enter location">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-cloud-sun"></i> Weather
+                    </label>
+                    <select id="weatherFilter" class="filter-select">
+                        <option value="all">All Weather</option>
+                        <option value="clear">Clear</option>
+                        <option value="cloudy">Cloudy</option>
+                        <option value="rainy">Rainy</option>
+                        <option value="snowy">Snowy</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Total Records</div>
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-chart-line"></i> All time
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">High Risk</div>
+                    <div class="stat-value" id="highRiskCount">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i> Critical + High
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Avg Vehicles</div>
+                    <div class="stat-value" id="avgVehicles">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-calculator"></i> Per record
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <div class="stat-details">
+                    <div class="stat-label">Avg Speed</div>
+                    <div class="stat-value" id="avgSpeed">0</div>
+                    <div class="stat-trend">
+                        <i class="fas fa-road"></i> km/h
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-pie"></i> Risk Distribution</h3>
+                    <span id="riskTotal">0 total</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="riskChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-bar"></i> Congestion Levels</h3>
+                    <span id="congestionTotal">0 total</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="congestionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Table -->
+        <div class="reports-table-section">
+            <div class="table-header">
+                <h3>
+                    <i class="fas fa-file-alt"></i>
+                    Traffic Data Reports
+                    <span id="recordCount" style="font-size: 0.9rem; color: #6ba5b0; margin-left: 10px; background: #1a4a55; padding: 4px 12px; border-radius: 40px;">0 records</span>
+                </h3>
+                <div class="export-buttons">
+                    <button class="btn-export" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="btn-export" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                    <button class="btn-export" onclick="exportToCSV()">
+                        <i class="fas fa-file-csv"></i> CSV
+                    </button>
+                    <button class="btn-export" onclick="printReport()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table id="reportsTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Location</th>
+                            <th>Vehicle Count</th>
+                            <th>Avg Speed</th>
+                            <th>Risk Level</th>
+                            <th>Risk Score</th>
+                            <th>Congestion</th>
+                            <th>Weather</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 60px 20px; color: #6ba5b0;">
+                                <div class="empty-state">
+                                    <i class="fas fa-file-alt"></i>
+                                    <h3>No Report Data Available</h3>
+                                    <p>Process videos in Traffic Risk Analysis to generate traffic reports.</p>
+                                    <a href="http://192.168.1.5:5000" class="btn btn-primary">
+                                        <i class="fas fa-play"></i> Go to Traffic Analysis
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="display: none;">
+                <div class="pagination-info">
+                    Showing <span id="startRecord">0</span> - <span id="endRecord">0</span> of <span id="totalRecordsCount">0</span> records
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn" id="prevPage" onclick="changePage('prev')" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="pagination-btn active" id="page1" onclick="goToPage(1)">1</button>
+                    <button class="pagination-btn" id="page2" onclick="goToPage(2)">2</button>
+                    <button class="pagination-btn" id="page3" onclick="goToPage(3)">3</button>
+                    <span style="color: #b3ecff; margin: 0 5px;">...</span>
+                    <button class="pagination-btn" id="lastPage" onclick="goToPage(5)">5</button>
+                    <button class="pagination-btn" id="nextPage" onclick="changePage('next')">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const API_BASE_URL = window.location.origin;
+        let riskChart, congestionChart;
+        let allTrafficData = [];
+        let filteredData = [];
+        let currentPage = 1;
+        let rowsPerPage = 10;
+        let chartsInitialized = false;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Reports page initializing...');
+            
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Set default date range (last 30 days)
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+            
+            document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+            document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+            
+            // Initialize charts
+            initCharts();
+            
+            // Load all data
+            loadReportsData();
+            loadStatistics();
+            
+            // Auto-refresh every 60 seconds
+            setInterval(() => {
+                loadReportsData();
+                loadStatistics();
+            }, 60000);
+        });
+
+        // ==================== INITIALIZE CHARTS ====================
+        function initCharts() {
+            // Risk Distribution Chart
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            riskChart = new Chart(riskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#e63946', '#ff6b6b', '#ffb703', '#2ec4b6'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { 
+                                color: '#b3ecff', 
+                                font: { size: 11, weight: '500' }, 
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0a2e38',
+                            titleColor: '#ffd966',
+                            bodyColor: '#b3ecff',
+                            borderColor: '#4cc9f0',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Congestion Chart
+            const congestionCtx = document.getElementById('congestionChart').getContext('2d');
+            congestionChart = new Chart(congestionCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Severe', 'Heavy', 'Moderate', 'Light'],
+                    datasets: [{
+                        label: 'Number of Records',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: ['#e63946', '#ff6b6b', '#ffb703', '#2ec4b6'],
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0a2e38',
+                            titleColor: '#ffd966',
+                            bodyColor: '#b3ecff',
+                            borderColor: '#4cc9f0',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(76, 201, 240, 0.1)' },
+                            ticks: { 
+                                color: '#6ba5b0', 
+                                stepSize: 1,
+                                font: { size: 11 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { 
+                                color: '#b3ecff',
+                                font: { size: 11, weight: '500' }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            chartsInitialized = true;
+        }
+
+        // ==================== LOAD REPORTS DATA ====================
+        async function loadReportsData() {
+            showLoading();
+            try {
+                console.log('Loading traffic data from /api/traffic-data/all...');
+                
+                const response = await fetch(`${API_BASE_URL}/api/traffic-data/all?limit=1000`, {
+                    credentials: 'include',
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log(`Received ${data.data?.length || 0} traffic records`);
+                
+                if (data.success && data.data) {
+                    allTrafficData = data.data;
+                    filteredData = [...allTrafficData];
+                    
+                    if (allTrafficData.length > 0) {
+                        applyFilters(false);
+                        document.getElementById('recordCount').textContent = `${allTrafficData.length} records`;
+                    } else {
+                        document.getElementById('reportsTableBody').innerHTML = `
+                            <tr>
+                                <td colspan="9" style="text-align: center; padding: 60px 20px; color: #6ba5b0;">
+                                    <div class="empty-state">
+                                        <i class="fas fa-file-alt"></i>
+                                        <h3>No Report Data Available</h3>
+                                        <p>Process videos in Traffic Risk Analysis to generate traffic reports.</p>
+                                        <a href="http://192.168.1.5:5000" class="btn btn-primary">
+                                            <i class="fas fa-play"></i> Go to Traffic Analysis
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                        document.getElementById('pagination').style.display = 'none';
+                        document.getElementById('recordCount').textContent = '0 records';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading reports data:', error);
+                document.getElementById('reportsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 30px; color: #e63946;">
+                            <i class="fas fa-exclamation-circle"></i> Error loading data: ${error.message}
+                        </td>
+                    </tr>
+                `;
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ==================== LOAD STATISTICS ====================
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/traffic-data/statistics`, {
+                    credentials: 'include',
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.statistics) {
+                    const stats = data.statistics;
+                    
+                    // Update stats cards
+                    document.getElementById('totalRecords').textContent = stats.total_records || 0;
+                    document.getElementById('avgVehicles').textContent = 
+                        stats.avg_vehicle_count ? stats.avg_vehicle_count.toFixed(1) : '0.0';
+                    document.getElementById('avgSpeed').textContent = 
+                        stats.avg_speed ? stats.avg_speed.toFixed(1) : '0.0';
+                    
+                    // Calculate high risk count
+                    let highRisk = 0;
+                    let critical = 0, high = 0, medium = 0, low = 0;
+                    let severe = 0, heavy = 0, moderate = 0, light = 0;
+                    
+                    if (stats.risk_distribution) {
+                        stats.risk_distribution.forEach(item => {
+                            if (item._id === 'critical') {
+                                critical = item.count || 0;
+                                highRisk += item.count || 0;
+                            }
+                            if (item._id === 'high') {
+                                high = item.count || 0;
+                                highRisk += item.count || 0;
+                            }
+                            if (item._id === 'medium') medium = item.count || 0;
+                            if (item._id === 'low') low = item.count || 0;
+                        });
+                    }
+                    
+                    document.getElementById('highRiskCount').textContent = highRisk || 0;
+                    
+                    // Update Risk Chart
+                    if (riskChart) {
+                        document.getElementById('riskChart').style.display = 'block';
+                        riskChart.data.datasets[0].data = [critical, high, medium, low];
+                        riskChart.update();
+                        const total = critical + high + medium + low;
+                        document.getElementById('riskTotal').textContent = `${total} total`;
+                    }
+                    
+                    // Update Congestion Chart
+                    if (stats.congestion_distribution) {
+                        stats.congestion_distribution.forEach(item => {
+                            if (item._id === 'severe') severe = item.count || 0;
+                            if (item._id === 'heavy') heavy = item.count || 0;
+                            if (item._id === 'moderate') moderate = item.count || 0;
+                            if (item._id === 'light') light = item.count || 0;
+                        });
+                        
+                        if (congestionChart) {
+                            document.getElementById('congestionChart').style.display = 'block';
+                            congestionChart.data.datasets[0].data = [severe, heavy, moderate, light];
+                            congestionChart.update();
+                            const total = severe + heavy + moderate + light;
+                            document.getElementById('congestionTotal').textContent = `${total} total`;
+                        }
+                    }
+                    
+                    // Update risk badge
+                    if (critical > 0) {
+                        document.getElementById('riskBadge').textContent = critical;
+                        document.getElementById('riskBadge').style.display = 'inline-block';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // ==================== APPLY FILTERS ====================
+        function applyFilters(showLoadingState = true) {
+            if (showLoadingState) showLoading();
+            
+            const riskLevel = document.getElementById('riskFilter').value;
+            const location = document.getElementById('locationFilter').value.toLowerCase();
+            const weather = document.getElementById('weatherFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            filteredData = allTrafficData.filter(item => {
+                if (riskLevel !== 'all' && item.risk_level !== riskLevel) return false;
+                if (location && item.location && !item.location.toLowerCase().includes(location)) return false;
+                if (weather !== 'all' && item.weather !== weather) return false;
+                
+                if (startDate && endDate && item.timestamp) {
+                    const itemDate = new Date(item.timestamp).toISOString().split('T')[0];
+                    if (itemDate < startDate || itemDate > endDate) return false;
+                }
+                
+                return true;
+            });
+            
+            currentPage = 1;
+            displayTableData();
+            
+            if (showLoadingState) hideLoading();
+        }
+
+        // ==================== RESET FILTERS ====================
+        function resetFilters() {
+            document.getElementById('riskFilter').value = 'all';
+            document.getElementById('locationFilter').value = '';
+            document.getElementById('weatherFilter').value = 'all';
+            
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+            document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+            document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+            
+            applyFilters();
+        }
+
+        // ==================== REFRESH DATA ====================
+        function refreshData() {
+            loadReportsData();
+            loadStatistics();
+        }
+
+        // ==================== DISPLAY TABLE DATA ====================
+        function displayTableData() {
+            const tbody = document.getElementById('reportsTableBody');
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: #6ba5b0;">
+                            <i class="fas fa-filter" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <p>No data matches the selected filters</p>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('pagination').style.display = 'none';
+                document.getElementById('recordCount').textContent = '(0 records)';
+                return;
+            }
+            
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = Math.min(start + rowsPerPage, filteredData.length);
+            const pageData = filteredData.slice(start, end);
+            
+            document.getElementById('pagination').style.display = 'flex';
+            document.getElementById('startRecord').textContent = start + 1;
+            document.getElementById('endRecord').textContent = end;
+            document.getElementById('totalRecordsCount').textContent = filteredData.length;
+            document.getElementById('recordCount').textContent = `${filteredData.length} records`;
+            
+            updatePaginationButtons();
+            
+            let html = '';
+            pageData.forEach((item, index) => {
+                const serialNumber = start + index + 1;
+                
+                let riskClass = '';
+                switch(item.risk_level) {
+                    case 'critical': riskClass = 'risk-critical'; break;
+                    case 'high': riskClass = 'risk-high'; break;
+                    case 'medium': riskClass = 'risk-medium'; break;
+                    case 'low': riskClass = 'risk-low'; break;
+                    default: riskClass = 'risk-low';
+                }
+                
+                let timestamp = item.timestamp || item.created_at;
+                if (timestamp) {
+                    const date = new Date(timestamp);
+                    timestamp = date.toLocaleString('en-US', { 
+                        hour: '2-digit', 
+                        minute: '2-digit',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                }
+                
+                let weatherIcon = 'sun';
+                if (item.weather === 'rainy') weatherIcon = 'cloud-rain';
+                else if (item.weather === 'cloudy') weatherIcon = 'cloud';
+                else if (item.weather === 'snowy') weatherIcon = 'snowflake';
+                
+                html += `
+                    <tr>
+                        <td><span style="color: #6ba5b0;">#${serialNumber}</span></td>
+                        <td><i class="fas fa-map-marker-alt" style="color: #4cc9f0; margin-right: 8px;"></i> ${item.location || 'Unknown'}</td>
+                        <td><strong>${item.vehicle_count || 0}</strong></td>
+                        <td>${item.average_speed ? item.average_speed.toFixed(1) : '0.0'} km/h</td>
+                        <td><span class="risk-badge ${riskClass}">${item.risk_level || 'unknown'}</span></td>
+                        <td>${item.risk_score ? item.risk_score.toFixed(1) : '0.0'}</td>
+                        <td>${item.congestion || 'moderate'}</td>
+                        <td><i class="fas fa-${weatherIcon}" style="color: #ffd966;"></i> ${item.weather || 'clear'}</td>
+                        <td>${timestamp || 'Just now'}</td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // ==================== PAGINATION FUNCTIONS ====================
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+            if (direction === 'next' && currentPage < totalPages) {
+                currentPage++;
+            } else if (direction === 'prev' && currentPage > 1) {
+                currentPage--;
+            }
+            displayTableData();
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayTableData();
+        }
+
+        function updatePaginationButtons() {
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+            
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+            
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`page${i}`);
+                if (btn) {
+                    const pageNum = currentPage + (i - 2);
+                    if (pageNum >= 1 && pageNum <= totalPages) {
+                        btn.style.display = 'flex';
+                        btn.textContent = pageNum;
+                        btn.onclick = () => goToPage(pageNum);
+                        btn.classList.toggle('active', pageNum === currentPage);
+                    } else {
+                        btn.style.display = 'none';
+                    }
+                }
+            }
+            
+            const lastPageBtn = document.getElementById('lastPage');
+            if (lastPageBtn) {
+                if (totalPages > 3) {
+                    lastPageBtn.style.display = 'flex';
+                    lastPageBtn.textContent = totalPages;
+                    lastPageBtn.onclick = () => goToPage(totalPages);
+                } else {
+                    lastPageBtn.style.display = 'none';
+                }
+            }
+        }
+
+        // ==================== EXPORT TO PDF - FIXED ====================
+        async function exportToPDF() {
+            if (filteredData.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('landscape');
+            
+            // Title
+            doc.setFontSize(18);
+            doc.setTextColor(10, 46, 56);
+            doc.text('Traffic Risk Analysis Report', 20, 20);
+            
+            // Date and Info
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 30);
+            doc.text(`Total Records: ${filteredData.length}`, 20, 37);
+            doc.text(`Filters: ${document.getElementById('riskFilter').options[document.getElementById('riskFilter').selectedIndex].text}`, 20, 44);
+            
+            // Table Data
+            const tableData = filteredData.slice(0, 50).map((item, index) => [
+                index + 1,
+                item.location || 'Unknown',
+                item.vehicle_count || 0,
+                item.average_speed ? item.average_speed.toFixed(1) : '0.0',
+                item.risk_level || 'unknown',
+                item.risk_score ? item.risk_score.toFixed(1) : '0.0',
+                item.congestion || 'moderate',
+                item.weather || 'clear',
+                new Date(item.timestamp).toLocaleDateString()
+            ]);
+            
+            doc.autoTable({
+                head: [['#', 'Location', 'Vehicles', 'Speed', 'Risk', 'Score', 'Congestion', 'Weather', 'Date']],
+                body: tableData,
+                startY: 55,
+                styles: { fontSize: 8, cellPadding: 3 },
+                headStyles: { fillColor: [26, 108, 124], textColor: 255, fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [240, 240, 240] },
+                margin: { top: 55 }
+            });
+            
+            doc.save(`traffic_report_${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+
+        // ==================== EXPORT TO EXCEL ====================
+        function exportToExcel() {
+            if (filteredData.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            const exportData = filteredData.map((item, index) => ({
+                'S.No': index + 1,
+                'Location': item.location || 'Unknown',
+                'Vehicle Count': item.vehicle_count || 0,
+                'Avg Speed (km/h)': item.average_speed ? item.average_speed.toFixed(1) : 0,
+                'Risk Level': item.risk_level || 'unknown',
+                'Risk Score': item.risk_score ? item.risk_score.toFixed(1) : 0,
+                'Congestion': item.congestion || 'moderate',
+                'Weather': item.weather || 'clear',
+                'Timestamp': new Date(item.timestamp).toLocaleString(),
+                'Accident Reported': item.accident_reported ? 'Yes' : 'No',
+                'Peak Hours': item.peak_hours ? 'Yes' : 'No'
+            }));
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            XLSX.utils.book_append_sheet(wb, ws, 'Traffic Reports');
+            XLSX.writeFile(wb, `traffic_reports_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        // ==================== EXPORT TO CSV ====================
+        function exportToCSV() {
+            if (filteredData.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            const headers = ['S.No', 'Location', 'Vehicle Count', 'Avg Speed (km/h)', 'Risk Level', 'Risk Score', 'Congestion', 'Weather', 'Timestamp', 'Accident Reported', 'Peak Hours'];
+            const csvData = filteredData.map((item, index) => [
+                index + 1,
+                item.location || 'Unknown',
+                item.vehicle_count || 0,
+                item.average_speed ? item.average_speed.toFixed(1) : 0,
+                item.risk_level || 'unknown',
+                item.risk_score ? item.risk_score.toFixed(1) : 0,
+                item.congestion || 'moderate',
+                item.weather || 'clear',
+                new Date(item.timestamp).toLocaleString(),
+                item.accident_reported ? 'Yes' : 'No',
+                item.peak_hours ? 'Yes' : 'No'
+            ]);
+            
+            csvData.unshift(headers);
+            
+            let csvContent = csvData.map(row => row.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `traffic_reports_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        // ==================== PRINT REPORT ====================
+        function printReport() {
+            const printWindow = window.open('', '_blank');
+            
+            let tableHTML = `
+                <table style="width:100%; border-collapse: collapse; margin-top: 20px;">
+                    <thead>
+                        <tr style="background: #1a6c7c; color: white;">
+                            <th style="padding: 12px;">#</th>
+                            <th style="padding: 12px;">Location</th>
+                            <th style="padding: 12px;">Vehicles</th>
+                            <th style="padding: 12px;">Speed</th>
+                            <th style="padding: 12px;">Risk</th>
+                            <th style="padding: 12px;">Score</th>
+                            <th style="padding: 12px;">Congestion</th>
+                            <th style="padding: 12px;">Weather</th>
+                            <th style="padding: 12px;">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            filteredData.slice(0, 50).forEach((item, index) => {
+                tableHTML += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${index + 1}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.location || 'Unknown'}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.vehicle_count || 0}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.average_speed ? item.average_speed.toFixed(1) : 0}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.risk_level || 'unknown'}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.risk_score ? item.risk_score.toFixed(1) : 0}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.congestion || 'moderate'}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${item.weather || 'clear'}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid #ddd;">${new Date(item.timestamp).toLocaleDateString()}</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `</tbody></table>`;
+            
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Traffic Reports - ${new Date().toLocaleDateString()}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 30px; }
+                            h1 { color: #0a2e38; }
+                            .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+                            .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+                            .stat-card { background: #f5f5f5; padding: 20px; border-radius: 10px; }
+                            .stat-label { color: #666; font-size: 0.85rem; text-transform: uppercase; }
+                            .stat-value { font-size: 1.8rem; font-weight: bold; color: #0a2e38; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>Traffic Risk Analysis Report</h1>
+                            <div style="color: #666;">${new Date().toLocaleDateString()}</div>
+                        </div>
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-label">Total Records</div>
+                                <div class="stat-value">${filteredData.length}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">High Risk</div>
+                                <div class="stat-value">${document.getElementById('highRiskCount').textContent}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Vehicles</div>
+                                <div class="stat-value">${document.getElementById('avgVehicles').textContent}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Avg Speed</div>
+                                <div class="stat-value">${document.getElementById('avgSpeed').textContent} km/h</div>
+                            </div>
+                        </div>
+                        <h3 style="margin-bottom: 15px;">Traffic Data Reports</h3>
+                        ${tableHTML}
+                        <p style="margin-top: 30px; color: #666; text-align: center;">Generated by Smart Traffic System</p>
+                    </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(page) {
+            console.log(`Navigating to: ${page}`);
+            showAlert(`Navigating to ${page} page`, 'info');
+        }
+
+        // ==================== SHOW ALERT ====================
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.padding = '15px 25px';
+            alertDiv.style.borderRadius = '40px';
+            alertDiv.style.background = type === 'success' ? 'rgba(46, 196, 182, 0.95)' : 
+                                       type === 'error' ? 'rgba(230, 57, 70, 0.95)' : 
+                                       'rgba(76, 201, 240, 0.95)';
+            alertDiv.style.color = 'white';
+            alertDiv.style.fontWeight = '600';
+            alertDiv.style.backdropFilter = 'blur(10px)';
+            alertDiv.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            alertDiv.style.display = 'flex';
+            alertDiv.style.alignItems = 'center';
+            alertDiv.style.gap = '10px';
+            alertDiv.style.animation = 'slideIn 0.3s ease';
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        'fa-info-circle';
+            
+            alertDiv.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== LOADING STATE ====================
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+
+        // ==================== HANDLE LOGOUT ====================
+        async function handleLogout() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/logout`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Logout successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                window.location.href = '/';
+            }
+        }
+
+        // Add slide animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

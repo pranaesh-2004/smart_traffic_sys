@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Risk Analysis · AI Video Analytics</title>
+    
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: Inter Professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a2e38;
+            background-image: radial-gradient(circle at 30% 40%, #1d4e5a, #0a2a30);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            padding: 20px;
+            color: #e6f7ff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .title i {
+            background: #1a6c7c;
+            padding: 15px;
+            border-radius: 50%;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 0 30px #32a1b5;
+            border: 2px solid #4cc9f0;
+        }
+
+        .title h1 {
+            font-size: 28px;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            background: #1a4a55;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            border: 1px solid #4cc9f0;
+        }
+
+        .status-badge.active {
+            background: #2f7a5a;
+            border-color: #2ec4b6;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot.active {
+            background: #2ec4b6;
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 15px #2ec4b6;
+        }
+
+        .dot.inactive {
+            background: #e63946;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+        }
+
+        .upload-area {
+            border: 3px dashed #4cc9f0;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(76, 201, 240, 0.05);
+        }
+
+        .upload-area:hover {
+            border-color: #ffd966;
+            background: rgba(76, 201, 240, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(76, 201, 240, 0.2);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: #4cc9f0;
+            margin-bottom: 15px;
+        }
+
+        .upload-area h3 {
+            color: #b3ecff;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .upload-area p {
+            color: #6ba5b0;
+        }
+
+        .file-info {
+            display: none;
+            background: rgba(46, 196, 182, 0.15);
+            border: 1px solid #2ec4b6;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #b3ecff;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .file-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffd966;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .speed-control {
+            flex: 1;
+            min-width: 250px;
+            background: rgba(15, 42, 48, 0.8);
+            padding: 15px 20px;
+            border-radius: 20px;
+            border: 1px solid #1f6a78;
+        }
+
+        .speed-label {
+            color: #b3ecff;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .speed-input {
+            width: 100%;
+            padding: 12px 20px;
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .speed-input:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #2f7a5a, #1e5a4a);
+            color: white;
+            border-color: #4cc9f0;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2ec4b6;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(46, 196, 182, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(145deg, #c53030, #9b2c2c);
+            color: white;
+            border-color: #fc8181;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #e53e3e;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(229, 62, 62, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #b3ecff;
+            border: 2px solid #4cc9f0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #ffd966;
+            color: #ffd966;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Video Section */
+        .video-section {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #b3ecff;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: #ffd966;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #4cc9f0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .video-feed {
+            width: 100%;
+            display: block;
+        }
+
+        .video-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            color: #b3ecff;
+            background: rgba(15, 42, 48, 0.8);
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 1px solid #1f6a78;
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #1d4e5a, #0a2a30);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #4cc9f0;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #ffd966;
+            box-shadow: 0 10px 20px rgba(255, 217, 102, 0.2);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #ffd966;
+            text-shadow: 0 0 15px #ffb347;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #b3ecff;
+            margin-top: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-top: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+        }
+
+        #riskChart {
+            max-height: 200px;
+            width: 100%;
+        }
+
+        /* Vehicle Table */
+        .vehicle-table {
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            border-radius: 30px;
+            padding: 25px;
+            margin-top: 25px;
+            border: 1px solid rgba(90, 190, 200, 0.25);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #1a6c7c;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #4cc9f0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #2f8f9c;
+            color: #e6f7ff;
+        }
+
+        tr:hover td {
+            background: rgba(76, 201, 240, 0.1);
+        }
+
+        /* Risk Badges */
+        .risk-high {
+            color: #ff9999;
+            font-weight: 800;
+            background: rgba(230, 57, 70, 0.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 1px solid #e63946;
+            box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+        }
+
+        .risk-medium {
+            color: #ffb347;
+            font-weight: 800;
+            background: rgba(255, 179, 71, 0.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 1px solid #ffb347;
+            box-shadow: 0 0 15px rgba(255, 179, 71, 0.5);
+        }
+
+        .risk-low {
+            color: #9ae6b4;
+            font-weight: 800;
+            background: rgba(46, 196, 182, 0.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 1px solid #2ec4b6;
+            box-shadow: 0 0 15px rgba(46, 196, 182, 0.5);
+        }
+
+        .reason-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            margin: 2px;
+            background: #2a6d7a;
+            color: white;
+            font-weight: 600;
+            border: 1px solid #4cc9f0;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .title {
+                flex-direction: column;
+            }
+            
+            .control-panel {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">
+                <i class="fas fa-traffic-light"></i>
+                <div>
+                    <h1>Traffic Risk Analysis</h1>
+                    <p style="color: #b3ecff; margin-top: 5px;">AI-Powered Vehicle Detection & Risk Assessment</p>
+                </div>
+            </div>
+            <div class="status-badge" id="statusBadge">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">Disconnected</span>
+            </div>
+        </div>
+
+        <!-- Video Upload Section -->
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('videoInput').click()">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Upload Video for Analysis</h3>
+                <p>Drag & drop or click to select MP4/AVI/MOV file</p>
+                <p style="margin-top: 10px; font-size: 0.9rem; color: #4cc9f0;">
+                    <i class="fas fa-info-circle"></i> Max file size: 500MB
+                </p>
+            </div>
+            <input type="file" id="videoInput" accept="video/*" style="display: none;">
+            
+            <div class="file-info" id="fileInfo">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="file-name">
+                        <i class="fas fa-video"></i>
+                        <span id="fileName">video.mp4</span>
+                    </div>
+                    <span style="background: rgba(76, 201, 240, 0.2); padding: 5px 12px; border-radius: 20px; color: #4cc9f0;" id="fileSize">0 MB</span>
+                </div>
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <span style="color: #2ec4b6;"><i class="fas fa-check-circle"></i> Ready for processing</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="speed-control">
+                <div class="speed-label">
+                    <span><i class="fas fa-tachometer-alt"></i> Speed Limit</span>
+                    <span id="speedValue" style="color: #ffd966;">60 km/h</span>
+                </div>
+                <input type="range" id="speedSlider" class="speed-input" min="0" max="120" value="60" step="5" oninput="updateSpeedValue(this.value)">
+                <input type="number" id="speedLimit" value="60" min="0" max="200" style="display: none;">
+            </div>
+            
+            <button class="btn btn-primary" id="startBtn" onclick="startProcessing()" disabled>
+                <i class="fas fa-play"></i> START PROCESSING
+                <span id="startSpinner" class="loading-spinner"></span>
+            </button>
+            
+            <button class="btn btn-danger" id="stopBtn" onclick="stopProcessing()" disabled>
+                <i class="fas fa-stop"></i> STOP PROCESSING
+            </button>
+            
+            <button class="btn btn-secondary" id="resetBtn" onclick="resetUpload()">
+                <i class="fas fa-redo-alt"></i> RESET
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Video Feed -->
+            <div class="video-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-video"></i> Live Detection Feed</h2>
+                    <span id="videoName" style="color: #ffd966; font-weight: 600;">
+                        <i class="fas fa-video"></i> No video loaded
+                    </span>
+                </div>
+                <div class="video-container">
+                    <img class="video-feed" id="videoFeed" src="" alt="Video Feed">
+                </div>
+                <div class="video-info">
+                    <span><i class="fas fa-film"></i> Frame: <span id="frameId">0</span></span>
+                    <span><i class="fas fa-clock"></i> Time: <span id="timestamp">--:--:--</span></span>
+                </div>
+            </div>
+
+            <!-- Statistics Panel -->
+            <div class="stats-panel">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Live Statistics</h2>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalVehicles">0</div>
+                        <div class="stat-label"><i class="fas fa-car"></i> Total Vehicles</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeVehicles">0</div>
+                        <div class="stat-label"><i class="fas fa-play-circle"></i> Active</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="highRiskVehicles">0</div>
+                        <div class="stat-label"><i class="fas fa-exclamation-triangle"></i> High Risk</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="overspeedCount">0</div>
+                        <div class="stat-label"><i class="fas fa-tachometer-alt"></i> Overspeed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="wrongLaneCount">0</div>
+                        <div class="stat-label"><i class="fas fa-arrows-left-right"></i> Wrong Lane</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="intersectionCount">0</div>
+                        <div class="stat-label"><i class="fas fa-crosshairs"></i> Intersection</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Chart -->
+        <div class="chart-container">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-line"></i> High Risk Trend</h2>
+            </div>
+            <canvas id="riskChart"></canvas>
+        </div>
+
+        <!-- Vehicle Table -->
+        <div class="vehicle-table">
+            <div class="section-header">
+                <h2><i class="fas fa-truck"></i> Active Vehicles - Individual Risk Assessment</h2>
+                <span style="color: #b3ecff;" id="vehicleCount">0 vehicles</span>
+            </div>
+            <div class="table-responsive">
+                <table id="vehicleTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Position (x,y)</th>
+                            <th>Speed (px/s)</th>
+                            <th>Risk Score</th>
+                            <th>Risk Level</th>
+                            <th>Violations</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicleTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 50px; color: #b3ecff;">
+                                <i class="fas fa-upload" style="font-size: 3rem; color: #4cc9f0; margin-bottom: 15px; display: block;"></i>
+                                Upload a video and start processing to see vehicle data
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const socket = io();
+        let riskChart;
+        let selectedFile = null;
+        
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize chart
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            riskChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'High Risk Vehicles',
+                        data: [],
+                        borderColor: '#e63946',
+                        backgroundColor: 'rgba(230, 57, 70, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffd966',
+                        pointBorderColor: '#e63946',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#0a2e38',
+                            titleColor: '#b3ecff',
+                            bodyColor: '#e6f7ff',
+                            borderColor: '#4cc9f0',
+                            borderWidth: 1
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(76, 201, 240, 0.1)'
+                            },
+                            ticks: {
+                                color: '#b3ecff',
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#b3ecff',
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Setup file upload
+            setupFileUpload();
+            
+            // Update status
+            updateStatus('Connected', 'active');
+        });
+
+        // ==================== FILE UPLOAD ====================
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const videoInput = document.getElementById('videoInput');
+            
+            // Click upload
+            uploadArea.onclick = () => videoInput.click();
+            
+            // Drag & drop
+            uploadArea.ondragover = (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#ffd966';
+                uploadArea.style.background = 'rgba(76, 201, 240, 0.15)';
+            };
+            
+            uploadArea.ondragleave = (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#4cc9f0';
+                uploadArea.style.background = 'rgba(76, 201, 240, 0.05)';
+            };
+            
+            uploadArea.ondrop = (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#4cc9f0';
+                uploadArea.style.background = 'rgba(76, 201, 240, 0.05)';
+                
+                if (e.dataTransfer.files.length) {
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            };
+            
+            // File select
+            videoInput.onchange = (e) => {
+                if (e.target.files.length) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            };
+        }
+
+        async function handleFileSelect(file) {
+            // Validate file type
+            if (!file.type.includes('video/')) {
+                alert('❌ Please select a video file (MP4, AVI, MOV, etc.)');
+                return;
+            }
+            
+            // Validate file size (500MB max)
+            if (file.size > 500 * 1024 * 1024) {
+                alert('❌ File size exceeds 500MB limit');
+                return;
+            }
+            
+            selectedFile = file;
+            
+            // Update UI
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            document.getElementById('videoName').innerHTML = `<i class="fas fa-video"></i> ${file.name}`;
+            document.getElementById('fileInfo').style.display = 'block';
+            
+            // Enable start button
+            document.getElementById('startBtn').disabled = false;
+            
+            // Show loading on upload area
+            document.querySelector('.upload-area h3').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            
+            // Upload file
+            const formData = new FormData();
+            formData.append('video', file);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('✅ Video uploaded successfully! Click START to begin analysis', 'success');
+                    document.querySelector('.upload-area h3').innerHTML = '📹 Video Ready for Processing';
+                    document.querySelector('.upload-area p').innerHTML = 'Click START to begin AI analysis';
+                } else {
+                    showAlert('❌ Upload failed: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showAlert('❌ Upload failed. Make sure server is running.', 'error');
+            }
+        }
+
+        function resetUpload() {
+            // Reset file input
+            document.getElementById('videoInput').value = '';
+            selectedFile = null;
+            
+            // Reset UI
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('videoName').innerHTML = '<i class="fas fa-video"></i> No video loaded';
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = true;
+            
+            // Reset upload area
+            document.querySelector('.upload-area h3').innerHTML = 'Upload Video for Analysis';
+            document.querySelector('.upload-area p').innerHTML = 'Drag & drop or click to select MP4/AVI/MOV file';
+            
+            // Stop processing if active
+            stopProcessing();
+            
+            // Clear video feed
+            document.getElementById('videoFeed').src = '';
+            
+            // Reset table
+            document.getElementById('vehicleTableBody').innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 50px; color: #b3ecff;">
+                        <i class="fas fa-upload" style="font-size: 3rem; color: #4cc9f0; margin-bottom: 15px; display: block;"></i>
+                        Upload a video and start processing to see vehicle data
+                    </td>
+                </tr>
+            `;
+            
+            // Reset stats
+            resetStats();
+        }
+
+        // ==================== SOCKET EVENTS ====================
+        socket.on('connect', () => {
+            updateStatus('Connected', 'active');
+        });
+
+        socket.on('disconnect', () => {
+            updateStatus('Disconnected', 'inactive');
+            showAlert('❌ Disconnected from server', 'error');
+        });
+
+        socket.on('frame_update', (data) => {
+            // Update video feed
+            document.getElementById('videoFeed').src = `data:image/jpeg;base64,${data.frame}`;
+            document.getElementById('frameId').textContent = data.frame_id;
+            document.getElementById('timestamp').textContent = data.timestamp;
+            
+            // Update vehicles table
+            updateVehicleTable(data.vehicles);
+            
+            // Request stats update
+            socket.emit('get_stats');
+        });
+
+        socket.on('stats_update', (stats) => {
+            document.getElementById('totalVehicles').textContent = stats.total_vehicles || 0;
+            document.getElementById('activeVehicles').textContent = stats.active_vehicles || 0;
+            document.getElementById('highRiskVehicles').textContent = stats.high_risk || 0;
+            document.getElementById('overspeedCount').textContent = stats.overspeed || 0;
+            document.getElementById('wrongLaneCount').textContent = stats.wrong_lane || 0;
+            document.getElementById('intersectionCount').textContent = stats.intersection || 0;
+            document.getElementById('vehicleCount').textContent = `${stats.active_vehicles || 0} vehicles`;
+            
+            // Update chart
+            updateChart(stats.high_risk || 0);
+        });
+
+        socket.on('processing_started', (data) => {
+            updateStatus('Processing', 'active');
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            
+            if (data.video_name) {
+                document.getElementById('videoName').innerHTML = `<i class="fas fa-video"></i> ${data.video_name}`;
+            }
+            
+            showAlert('✅ Processing started! Analyzing traffic...', 'success');
+        });
+
+        socket.on('processing_stopped', () => {
+            updateStatus('Stopped', 'inactive');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            showAlert('⏹ Processing stopped', 'warning');
+        });
+
+        socket.on('processing_complete', (data) => {
+            updateStatus('Complete', 'inactive');
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            showAlert(`✅ ${data.message} Total vehicles: ${data.total_vehicles}`, 'success');
+        });
+
+        socket.on('processing_error', (data) => {
+            showAlert('❌ Error: ' + data.error, 'error');
+            updateStatus('Error', 'inactive');
+        });
+
+        socket.on('reset_complete', () => {
+            showAlert('✅ Reset complete. Ready for new video.', 'success');
+        });
+
+        // ==================== FUNCTIONS ====================
+        function updateStatus(text, type) {
+            document.getElementById('statusText').textContent = text;
+            const dot = document.getElementById('statusDot');
+            dot.className = `dot ${type}`;
+            const badge = document.getElementById('statusBadge');
+            badge.className = `status-badge ${type}`;
+        }
+
+        function updateSpeedValue(value) {
+            document.getElementById('speedValue').textContent = value + ' km/h';
+            document.getElementById('speedLimit').value = value;
+        }
+
+        function startProcessing() {
+            if (!selectedFile) {
+                showAlert('❌ Please upload a video first', 'error');
+                return;
+            }
+            
+            const speedLimit = document.getElementById('speedLimit').value;
+            
+            // Show loading on button
+            const btn = document.getElementById('startBtn');
+            btn.classList.add('btn-loading');
+            document.getElementById('startSpinner').style.display = 'inline-block';
+            
+            socket.emit('start_processing', {
+                speed_limit: parseInt(speedLimit)
+            });
+            
+            // Remove loading after 1 second
+            setTimeout(() => {
+                btn.classList.remove('btn-loading');
+                document.getElementById('startSpinner').style.display = 'none';
+            }, 1000);
+        }
+
+        function stopProcessing() {
+            socket.emit('stop_processing');
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function updateVehicleTable(vehicles) {
+            const tbody = document.getElementById('vehicleTableBody');
+            
+            if (!vehicles || vehicles.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px; color: #b3ecff;">🚫 No vehicles detected</td></tr>';
+                return;
+            }
+
+            let html = '';
+            vehicles.forEach(v => {
+                let riskClass = 'risk-low';
+                let riskLevel = 'Low';
+                let riskColor = '#2ec4b6';
+                
+                if (v.risk_score >= 10) {
+                    riskClass = 'risk-high';
+                    riskLevel = 'High';
+                    riskColor = '#e63946';
+                } else if (v.risk_score >= 5) {
+                    riskClass = 'risk-medium';
+                    riskLevel = 'Medium';
+                    riskColor = '#ffb347';
+                }
+
+                const reasons = v.reasons && v.reasons.length > 0 
+                    ? v.reasons.map(r => `<span class="reason-tag"><i class="fas fa-exclamation-circle"></i> ${r}</span>`).join('')
+                    : '<span style="color: #2ec4b6;"><i class="fas fa-check-circle"></i> No violations</span>';
+
+                html += `<tr>
+                    <td><span style="background: #1a6c7c; padding: 5px 12px; border-radius: 20px; color: white; font-weight: 700;">#${v.id}</span></td>
+                    <td><span style="font-family: monospace; background: #0a3a45; padding: 5px 12px; border-radius: 20px;">(${v.position[0]}, ${v.position[1]})</span></td>
+                    <td><span style="color: #9ae6b4; font-weight: 700; background: #1a4a55; padding: 5px 12px; border-radius: 20px;">${v.speed.toFixed(1)} px/s</span></td>
+                    <td><span class="${riskClass}">${v.risk_score}</span></td>
+                    <td><span style="color: ${riskColor}; font-weight: 700; background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 20px;">${riskLevel}</span></td>
+                    <td>${reasons}</td>
+                </tr>`;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function updateChart(highRiskCount) {
+            const now = new Date();
+            const timeLabel = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            
+            riskChart.data.labels.push(timeLabel);
+            riskChart.data.datasets[0].data.push(highRiskCount);
+            
+            if (riskChart.data.labels.length > 20) {
+                riskChart.data.labels.shift();
+                riskChart.data.datasets[0].data.shift();
+            }
+            
+            riskChart.update();
+        }
+
+        function resetStats() {
+            document.getElementById('totalVehicles').textContent = '0';
+            document.getElementById('activeVehicles').textContent = '0';
+            document.getElementById('highRiskVehicles').textContent = '0';
+            document.getElementById('overspeedCount').textContent = '0';
+            document.getElementById('wrongLaneCount').textContent = '0';
+            document.getElementById('intersectionCount').textContent = '0';
+            document.getElementById('vehicleCount').textContent = '0 vehicles';
+            
+            // Clear chart
+            riskChart.data.labels = [];
+            riskChart.data.datasets[0].data = [];
+            riskChart.update();
+        }
+
+        function showAlert(message, type) {
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.style.position = 'fixed';
+            alertDiv.style.top = '20px';
+            alertDiv.style.right = '20px';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.padding = '15px 25px';
+            alertDiv.style.borderRadius = '40px';
+            alertDiv.style.background = type === 'success' ? 'rgba(46, 196, 182, 0.95)' : 
+                                       type === 'error' ? 'rgba(230, 57, 70, 0.95)' : 
+                                       'rgba(255, 183, 3, 0.95)';
+            alertDiv.style.color = 'white';
+            alertDiv.style.fontWeight = '600';
+            alertDiv.style.backdropFilter = 'blur(10px)';
+            alertDiv.style.border = `1px solid ${type === 'success' ? '#2ec4b6' : type === 'error' ? '#e63946' : '#ffb703'}`;
+            alertDiv.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+            alertDiv.style.display = 'flex';
+            alertDiv.style.alignItems = 'center';
+            alertDiv.style.gap = '10px';
+            alertDiv.style.animation = 'slideIn 0.3s ease';
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        'fa-exclamation-triangle';
+            
+            alertDiv.innerHTML = `<i class="fas ${icon}" style="font-size: 1.2rem;"></i> ${message}`;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+
+        // Add slideOut animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Request stats periodically
+        setInterval(() => {
+            if (socket.connected && document.getElementById('startBtn').disabled) {
+                socket.emit('get_stats');
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

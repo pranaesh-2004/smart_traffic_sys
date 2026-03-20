@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Risk Analysis · Loading</title>
+    
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: Inter Professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a2e38;
+            background-image: radial-gradient(circle at 30% 40%, #1d4e5a, #0a2a30);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .loading-card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 56px;
+            padding: 48px 42px;
+            box-shadow: 0 40px 80px -10px #031218, inset 0 1px 3px rgba(255,255,255,0.1);
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            text-align: center;
+        }
+
+        /* Traffic Light Container */
+        .traffic-light-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .traffic-light {
+            background: #0f1e22;
+            padding: 30px 25px;
+            border-radius: 80px;
+            display: inline-flex;
+            gap: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 -2px 5px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.1);
+            border: 1px solid #389caa;
+            position: relative;
+        }
+
+        .light {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #1a3a42;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.7), inset 0 5px 10px rgba(255,255,255,0.1);
+            position: relative;
+            transition: all 0.15s ease;
+        }
+
+        .light::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 15px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            filter: blur(3px);
+        }
+
+        /* Red Light - Blinking */
+        .light.red {
+            background: #e63946;
+            box-shadow: 0 0 40px #e63946, 0 0 80px rgba(230, 57, 70, 0.5), inset 0 -3px 10px rgba(0,0,0,0.4);
+            animation: blinkRed 1.4s infinite;
+        }
+
+        /* Yellow Light - Blinking */
+        .light.yellow {
+            background: #ffb347;
+            box-shadow: 0 0 40px #ffb347, 0 0 80px rgba(255, 179, 71, 0.5), inset 0 -3px 10px rgba(0,0,0,0.4);
+            animation: blinkYellow 1.4s infinite;
+        }
+
+        /* Green Light - Blinking */
+        .light.green {
+            background: #2ec4b6;
+            box-shadow: 0 0 40px #2ec4b6, 0 0 80px rgba(46, 196, 182, 0.5), inset 0 -3px 10px rgba(0,0,0,0.4);
+            animation: blinkGreen 1.4s infinite;
+        }
+
+        @keyframes blinkRed {
+            0%, 100% { opacity: 1; background: #e63946; box-shadow: 0 0 50px #e63946, 0 0 100px rgba(230, 57, 70, 0.6); }
+            50% { opacity: 0.5; background: #9b2c2c; box-shadow: 0 0 20px #e63946, 0 0 40px rgba(230, 57, 70, 0.3); }
+        }
+
+        @keyframes blinkYellow {
+            0%, 100% { opacity: 1; background: #ffb347; box-shadow: 0 0 50px #ffb347, 0 0 100px rgba(255, 179, 71, 0.6); }
+            50% { opacity: 0.5; background: #b86b0c; box-shadow: 0 0 20px #ffb347, 0 0 40px rgba(255, 179, 71, 0.3); }
+        }
+
+        @keyframes blinkGreen {
+            0%, 100% { opacity: 1; background: #2ec4b6; box-shadow: 0 0 50px #2ec4b6, 0 0 100px rgba(46, 196, 182, 0.6); }
+            50% { opacity: 0.5; background: #0a5e5a; box-shadow: 0 0 20px #2ec4b6, 0 0 40px rgba(46, 196, 182, 0.3); }
+        }
+
+        /* Pole */
+        .pole {
+            width: 12px;
+            height: 100px;
+            background: linear-gradient(90deg, #4a6d7a, #2a4a55);
+            margin: 0 auto;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            border: 1px solid #5a9aa5;
+        }
+
+        .base {
+            width: 60px;
+            height: 20px;
+            background: #2a4a55;
+            border-radius: 10px;
+            margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border: 1px solid #7ab3c0;
+        }
+
+        /* Loading Title */
+        .loading-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .loading-title i {
+            background: #1a6c7c;
+            padding: 15px;
+            border-radius: 50%;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 0 20px #32a1b5;
+            -webkit-text-fill-color: white;
+        }
+
+        /* Progress Bar - Infinite Animation */
+        .progress-container {
+            width: 100%;
+            background: #0f2a30;
+            border-radius: 60px;
+            height: 16px;
+            margin: 30px 0 20px;
+            border: 1px solid #389caa;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .progress-bar {
+            height: 16px;
+            width: 100%;
+            background: linear-gradient(90deg, #2ec4b6, #4cc9f0);
+            border-radius: 60px;
+            animation: progressFlow 1.8s infinite ease-in-out;
+            box-shadow: 0 0 20px #2ec4b6;
+        }
+
+        @keyframes progressFlow {
+            0% { transform: translateX(-100%); }
+            50% { transform: translateX(0); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Status Text - Static */
+        .status-text {
+            color: #b3ecff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 20px 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .status-text i {
+            color: #ffd966;
+            animation: rotate 2s infinite linear;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Dots Animation */
+        .dots {
+            display: inline-flex;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #4cc9f0;
+            border-radius: 50%;
+            animation: dotPulse 1.4s infinite;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); background: #ffd966; }
+        }
+
+        /* Vehicle Icons Animation - Moving */
+        .vehicles-animation {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0 20px;
+        }
+
+        .vehicle-icon {
+            font-size: 2.2rem;
+            color: #b3ecff;
+            animation: drive 2.5s infinite;
+            filter: drop-shadow(0 0 10px #4cc9f0);
+        }
+
+        .vehicle-icon:nth-child(1) { animation-delay: 0s; }
+        .vehicle-icon:nth-child(2) { animation-delay: 0.3s; }
+        .vehicle-icon:nth-child(3) { animation-delay: 0.6s; }
+        .vehicle-icon:nth-child(4) { animation-delay: 0.9s; }
+        .vehicle-icon:nth-child(5) { animation-delay: 1.2s; }
+
+        @keyframes drive {
+            0% { transform: translateX(-40px); opacity: 0; }
+            30% { opacity: 1; color: #ffd966; }
+            70% { opacity: 1; color: #b3ecff; }
+            100% { transform: translateX(40px); opacity: 0; }
+        }
+
+        /* Loading Message - Static */
+        .loading-message {
+            color: #b3ecff;
+            margin: 15px 0;
+            min-height: 60px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Redirect Message */
+        .redirect-message {
+            color: #ffd966;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: fadeInOut 2s infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; color: #4cc9f0; }
+        }
+
+        /* Version Tag */
+        .version-tag {
+            margin-top: 35px;
+            color: #6ba5b0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #2f8f9c;
+            padding-top: 25px;
+        }
+
+        .version-tag i {
+            color: #ffd966;
+        }
+
+        /* Loading Footer */
+        .loading-footer {
+            margin-top: 20px;
+            color: #6ba5b0;
+            font-size: 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .badge {
+            background: #1a4a55;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            font-weight: 600;
+            animation: glow 2s infinite;
+        }
+
+        .badge:nth-child(1) { animation-delay: 0s; }
+        .badge:nth-child(2) { animation-delay: 0.4s; }
+        .badge:nth-child(3) { animation-delay: 0.8s; }
+        .badge:nth-child(4) { animation-delay: 1.2s; }
+        .badge:nth-child(5) { animation-delay: 1.6s; }
+
+        @keyframes glow {
+            0%, 100% { border-color: #4cc9f0; box-shadow: 0 0 5px #4cc9f0; }
+            50% { border-color: #ffd966; box-shadow: 0 0 15px #ffd966; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .loading-card {
+                padding: 30px 20px;
+            }
+            
+            .traffic-light {
+                padding: 20px 15px;
+                gap: 15px;
+            }
+            
+            .light {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .loading-title {
+                font-size: 1.8rem;
+            }
+            
+            .vehicle-icon {
+                font-size: 1.8rem;
+            }
+            
+            .loading-footer {
+                gap: 8px;
+            }
+            
+            .badge {
+                padding: 4px 12px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-card">
+        <!-- Traffic Light with Blinking Animation - ALL LIGHTS BLINKING -->
+        <div class="traffic-light-container">
+            <div class="traffic-light">
+                <div class="light red"></div>
+                <div class="light yellow"></div>
+                <div class="light green"></div>
+            </div>
+            <div class="pole"></div>
+            <div class="base"></div>
+        </div>
+
+        <!-- Loading Title -->
+        <div class="loading-title">
+            <i class="fas fa-traffic-light"></i> 
+            AI TRAFFIC INTELLIGENCE
+        </div>
+
+        <!-- Animated Vehicles - Moving Across Screen -->
+        <div class="vehicles-animation">
+            <i class="fas fa-car vehicle-icon"></i>
+            <i class="fas fa-truck vehicle-icon"></i>
+            <i class="fas fa-motorcycle vehicle-icon"></i>
+            <i class="fas fa-bus vehicle-icon"></i>
+            <i class="fas fa-taxi vehicle-icon"></i>
+        </div>
+
+        <!-- Progress Bar - Infinite Flow -->
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+
+        <!-- Status with Rotating Cog and Dots -->
+        <div class="status-text">
+            <i class="fas fa-cog"></i> 
+            LOADING SYSTEM
+            <span class="dots">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </span>
+        </div>
+
+        <!-- Static Loading Message -->
+        <div class="loading-message">
+            <i class="fas fa-traffic-light" style="color: #ffd966;"></i>
+            TRAFFIC ANALYSIS ENGINE
+        </div>
+
+        <!-- Redirect Message -->
+        <div class="redirect-message">
+            <i class="fas fa-arrow-right"></i>
+            INITIALIZING SECURE PORTAL
+            <i class="fas fa-arrow-left"></i>
+        </div>
+
+        <!-- System Info Badges -->
+        <div class="loading-footer">
+            <span class="badge"><i class="fas fa-traffic-light"></i> Traffic signal</span>
+            <span class="badge"><i class="fas fa-ambulance"></i> Ambulance prediction</span>
+            <span class="badge"><i class="fas fa-route"></i> Smart route</span>
+            <span class="badge"><i class="fas fa-exclamation-triangle"></i> Risk prediction</span>
+            <span class="badge"><i class="fas fa-shield-alt"></i> Risk Analysis</span>
+        </div>
+
+        <!-- Version -->
+        <div class="version-tag">
+            <i class="fas fa-shield-alt"></i> 
+            AI TRAFFIC INTELLIGENCE
+            <i class="fas fa-code-branch"></i>
+        </div>
+    </div>
+
+    <!-- ==================== REDIRECT TO LOGIN PAGE ==================== -->
+    <script>
+        // Automatically redirect to login page after 3 seconds
+        setTimeout(function() {
+            window.location.href = ' http://localhost:5000';  // Redirects to Flask route that renders login.html
+        }, 3000);  // 3000 milliseconds = 3 seconds
+    </script>
+</body>
+</html>

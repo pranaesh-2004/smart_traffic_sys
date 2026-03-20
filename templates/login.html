@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Risk Analysis · Login</title>
+    
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: Inter Professional -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a2e38;
+            background-image: radial-gradient(circle at 30% 40%, #1d4e5a, #0a2a30);
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(10, 35, 40, 0.95);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 56px;
+            padding: 48px 42px;
+            box-shadow: 0 40px 80px -10px #031218, inset 0 1px 3px rgba(255,255,255,0.1);
+            border: 1px solid rgba(90, 190, 200, 0.25);
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Traffic Light Icon */
+        .login-icon {
+            margin-bottom: 25px;
+        }
+
+        .login-icon i {
+            background: #1a6c7c;
+            padding: 22px;
+            border-radius: 50%;
+            color: white;
+            font-size: 2.8rem;
+            box-shadow: 0 0 30px #32a1b5, 0 10px 20px rgba(0,0,0,0.3);
+            border: 2px solid #4cc9f0;
+            transition: all 0.3s;
+        }
+
+        .login-icon i:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px #4cc9f0;
+        }
+
+        /* Login Title */
+        .login-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #b3f0ff, #7fd1e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .login-subtitle {
+            color: #b3ecff;
+            font-size: 0.95rem;
+            margin-bottom: 35px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            color: #b3ecff;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .form-label i {
+            margin-right: 8px;
+            color: #ffd966;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            color: #4cc9f0;
+            font-size: 1rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 20px 15px 48px;
+            background: #0f2a30;
+            border: 2px solid #1f6a78;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.2);
+            background: #153d46;
+        }
+
+        .form-control::placeholder {
+            color: #6ba5b0;
+            font-weight: 400;
+        }
+
+        .form-control.error {
+            border-color: #e63946;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            color: #6ba5b0;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .password-toggle:hover {
+            color: #ffd966;
+        }
+
+        /* Password Strength Meter - SIMPLIFIED */
+        .password-strength {
+            margin-top: 10px;
+            display: none;
+        }
+
+        .strength-bar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+
+        .strength-segment {
+            height: 5px;
+            flex: 1;
+            background: #1f4a55;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .strength-text {
+            font-size: 0.8rem;
+            color: #b3ecff;
+        }
+
+        /* Validation List - SIMPLIFIED */
+        .validation-list {
+            background: #0f2a30;
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #1f6a78;
+            display: none;
+        }
+
+        .validation-item {
+            color: #ff9999;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .validation-item.valid {
+            color: #2ec4b6;
+        }
+
+        .validation-item i {
+            width: 16px;
+        }
+
+        /* Name validation hint */
+        .name-hint {
+            font-size: 0.75rem;
+            color: #6ba5b0;
+            margin-top: 5px;
+            margin-left: 10px;
+        }
+
+        /* Buttons */
+        .btn-login {
+            width: 100%;
+            padding: 16px 28px;
+            background: linear-gradient(145deg, #2f7a5a, #1e5a4a);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #4cc9f0;
+            margin-top: 15px;
+            position: relative;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            background: #2ec4b6;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(46, 196, 182, 0.4);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 14px 28px;
+            background: transparent;
+            border: 2px solid #4cc9f0;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .btn-register:hover {
+            background: rgba(76, 201, 240, 0.1);
+            border-color: #ffd966;
+            color: #ffd966;
+        }
+
+        /* Links */
+        .forgot-password {
+            text-align: right;
+            margin-top: 8px;
+        }
+
+        .forgot-password a {
+            color: #6ba5b0;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .forgot-password a:hover {
+            color: #ffd966;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 40px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            animation: slideIn 0.5s ease;
+        }
+
+        .alert-success {
+            background: rgba(46, 196, 182, 0.2);
+            border: 1px solid #2ec4b6;
+            color: #9ae6b4;
+        }
+
+        .alert-error {
+            background: rgba(230, 57, 70, 0.2);
+            border: 1px solid #e63946;
+            color: #ff9999;
+        }
+
+        .alert-warning {
+            background: rgba(255, 183, 3, 0.2);
+            border: 1px solid #ffb703;
+            color: #ffd966;
+        }
+
+        .alert-info {
+            background: rgba(76, 201, 240, 0.2);
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Footer Badges */
+        .login-footer {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .badge {
+            background: #1a4a55;
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .badge:hover {
+            border-color: #ffd966;
+            color: #ffd966;
+            transform: translateY(-2px);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* Reset Password Form */
+        .reset-password-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(15, 42, 48, 0.6);
+            border-radius: 30px;
+            border: 1px solid #4cc9f0;
+        }
+
+        /* Success Animation */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+        }
+
+        .check-icon {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            border-radius: 50%;
+            box-sizing: content-box;
+            border: 4px solid #2ec4b6;
+        }
+
+        .icon-check {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            color: #2ec4b6;
+            font-size: 2.5rem;
+        }
+
+        /* Database Badge */
+        .database-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(76, 201, 240, 0.15);
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid #4cc9f0;
+            color: #b3ecff;
+            font-size: 0.8rem;
+            margin-top: 15px;
+        }
+
+        .database-badge i {
+            color: #ffd966;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .login-card {
+                padding: 35px 25px;
+            }
+            
+            .login-title {
+                font-size: 1.8rem;
+            }
+            
+            .login-icon i {
+                padding: 18px;
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <!-- Login Icon -->
+        <div class="login-icon">
+            <i class="fas fa-traffic-light"></i>
+        </div>
+
+        <!-- Title -->
+        <div class="login-title">
+            Traffic Risk Analysis
+        </div>
+        <div class="login-subtitle">
+            <i class="fas fa-shield-alt" style="color: #ffd966;"></i>
+            Secure Access Portal
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginForm">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="email" class="form-control" placeholder="Enter your email" autocomplete="off" autofocus>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-key input-icon"></i>
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password">
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('password', this)"></i>
+                </div>
+            </div>
+
+            <div class="forgot-password">
+                <a onclick="showForgotPassword()">
+                    <i class="fas fa-question-circle"></i> Forgot Password?
+                </a>
+            </div>
+
+            <button class="btn-login" id="loginBtn" onclick="handleLogin()">
+                <i class="fas fa-sign-in-alt"></i> LOGIN TO SYSTEM
+                <span id="loginSpinner" class="loading-spinner"></span>
+            </button>
+
+            <button class="btn-register" onclick="showRegister()">
+                <i class="fas fa-user-plus"></i> CREATE NEW ACCOUNT
+            </button>
+        </div>
+
+        <!-- REGISTER FORM - Stores data in USERS collection, logs to REGISTRATION_LOGS -->
+        <div id="registerForm" style="display: none;">
+            <h3 style="color: #b3ecff; margin-bottom: 20px; font-weight: 600;">
+                <i class="fas fa-user-plus" style="color: #ffd966;"></i> Create New Account
+            </h3>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-user"></i> Full Name
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" id="regName" class="form-control" placeholder="Enter your full name" onkeyup="validateName()">
+                </div>
+                <div id="nameHint" class="name-hint">
+                    <i class="fas fa-info-circle"></i> Use your real name (min. 2 characters)
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="regEmail" class="form-control" placeholder="Enter your email" onkeyup="validateEmailInput()">
+                </div>
+                <div id="emailHint" class="name-hint" style="display: none;">
+                    <i class="fas fa-info-circle"></i> Valid email required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-key input-icon"></i>
+                    <input type="password" id="regPassword" class="form-control" placeholder="Create password (min. 6 characters)" onkeyup="validatePasswordStrength()">
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('regPassword', this)"></i>
+                </div>
+                
+                <!-- Password Strength Meter - SIMPLIFIED -->
+                <div id="passwordStrength" class="password-strength">
+                    <div class="strength-bar">
+                        <div id="strength1" class="strength-segment"></div>
+                        <div id="strength2" class="strength-segment"></div>
+                        <div id="strength3" class="strength-segment"></div>
+                        <div id="strength4" class="strength-segment"></div>
+                    </div>
+                    <span id="strengthText" class="strength-text">Enter password (min. 6 characters)</span>
+                </div>
+
+                <!-- Password Validation List - SIMPLIFIED (Only length required) -->
+                <div id="validationList" class="validation-list">
+                    <div id="charLength" class="validation-item">
+                        <i class="fas fa-circle"></i> At least 6 characters
+                    </div>
+                    <div id="charNote" class="validation-item" style="color: #b3ecff;">
+                        <i class="fas fa-info-circle"></i> Uppercase, numbers & special characters are optional
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lock"></i> Confirm Password
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-key input-icon"></i>
+                    <input type="password" id="regConfirmPassword" class="form-control" placeholder="Confirm password" onkeyup="validatePasswordMatch()">
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('regConfirmPassword', this)"></i>
+                </div>
+                <div id="passwordMatchHint" class="name-hint" style="display: none;">
+                    <i class="fas fa-info-circle"></i> Passwords must match
+                </div>
+            </div>
+
+            <button class="btn-login" id="registerBtn" onclick="handleRegister()" disabled>
+                <i class="fas fa-user-plus"></i> REGISTER ACCOUNT
+                <span id="registerSpinner" class="loading-spinner"></span>
+            </button>
+
+            <button class="btn-register" onclick="showLogin()">
+                <i class="fas fa-arrow-left"></i> BACK TO LOGIN
+            </button>
+
+            <div class="database-badge" style="margin-top: 20px; justify-content: center;">
+                <i class="fas fa-database"></i> Stored in: users collection · Logged in: registration_logs
+            </div>
+        </div>
+
+        <!-- FORGOT PASSWORD FORM - Creates reset token in PASSWORD_RESETS collection -->
+        <div id="forgotPasswordForm" style="display: none;">
+            <h3 style="color: #b3ecff; margin-bottom: 20px; font-weight: 600;">
+                <i class="fas fa-key" style="color: #ffd966;"></i> Reset Password
+            </h3>
+
+            <div class="success-checkmark" id="successCheck" style="display: none;">
+                <div class="check-icon">
+                    <span class="icon-check">✓</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <div class="input-group">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="forgotEmail" class="form-control" placeholder="Enter your registered email" autofocus>
+                </div>
+                <div class="name-hint">
+                    <i class="fas fa-info-circle"></i> We'll create a reset token in password_resets collection
+                </div>
+            </div>
+
+            <button class="btn-login" id="forgotBtn" onclick="handleForgotPassword()">
+                <i class="fas fa-paper-plane"></i> SEND RESET LINK
+                <span id="forgotSpinner" class="loading-spinner"></span>
+            </button>
+
+            <button class="btn-register" onclick="showLogin()">
+                <i class="fas fa-arrow-left"></i> BACK TO LOGIN
+            </button>
+        </div>
+
+        <!-- RESET PASSWORD FORM - Updates password in USERS collection -->
+        <div id="resetPasswordForm" style="display: none;">
+            <h3 style="color: #b3ecff; margin-bottom: 20px; font-weight: 600;">
+                <i class="fas fa-lock" style="color: #ffd966;"></i> Create New Password
+            </h3>
+
+            <div class="reset-password-container">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> New Password
+                    </label>
+                    <div class="input-group">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="password" id="resetPassword" class="form-control" placeholder="Enter new password (min. 6 chars)" onkeyup="validateResetPassword()">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('resetPassword', this)"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-lock"></i> Confirm New Password
+                    </label>
+                    <div class="input-group">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="password" id="resetConfirmPassword" class="form-control" placeholder="Confirm new password" onkeyup="validateResetPasswordMatch()">
+                        <i class="fas fa-eye password-toggle" onclick="togglePassword('resetConfirmPassword', this)"></i>
+                    </div>
+                    <div id="resetPasswordMatchHint" class="name-hint" style="display: none;">
+                        <i class="fas fa-info-circle"></i> Passwords must match
+                    </div>
+                </div>
+
+                <button class="btn-login" id="resetPasswordBtn" onclick="handleResetPassword()" disabled>
+                    <i class="fas fa-save"></i> RESET PASSWORD
+                    <span id="resetSpinner" class="loading-spinner"></span>
+                </button>
+            </div>
+
+            <button class="btn-register" onclick="showLogin()">
+                <i class="fas fa-arrow-left"></i> BACK TO LOGIN
+            </button>
+        </div>
+
+        <!-- Footer Badges -->
+        <div class="login-footer">
+            <span class="badge"><i class="fas fa-traffic-light"></i> Traffic signal</span>
+            <span class="badge"><i class="fas fa-ambulance"></i> Ambulance prediction</span>
+            <span class="badge"><i class="fas fa-route"></i> Smart route</span>
+            <span class="badge"><i class="fas fa-exclamation-triangle"></i> Risk prediction</span>
+            <span class="badge"><i class="fas fa-shield-alt"></i> Risk Analysis</span>
+        </div>
+
+        <!-- Database Status -->
+        <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 25px; color: #6ba5b0; font-size: 0.8rem; flex-wrap: wrap;">
+            <span class="database-badge">
+                <i class="fas fa-database"></i> traffic_analysis
+            </span>
+            <span class="database-badge">
+                <i class="fas fa-users"></i> users
+            </span>
+            <span class="database-badge">
+                <i class="fas fa-history"></i> login_history
+            </span>
+            <span class="database-badge">
+                <i class="fas fa-clipboard-list"></i> registration_logs
+            </span>
+            <span class="database-badge">
+                <i class="fas fa-key"></i> password_resets
+            </span>
+        </div>
+    </div>
+
+    <script>
+        // ===================== CONFIGURATION =====================
+        const API_BASE_URL = window.location.origin;
+        
+        // ===================== TOGGLE PASSWORD VISIBILITY =====================
+        function togglePassword(inputId, element) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                element.className = 'fas fa-eye-slash password-toggle';
+            } else {
+                input.type = 'password';
+                element.className = 'fas fa-eye password-toggle';
+            }
+        }
+
+        // ===================== EMAIL VALIDATION =====================
+        function validateEmail(email) {
+            const re = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return re.test(email);
+        }
+
+        function validateEmailInput() {
+            const email = document.getElementById('regEmail').value.trim();
+            const emailHint = document.getElementById('emailHint');
+            const emailInput = document.getElementById('regEmail');
+            
+            if (email.length > 0) {
+                emailHint.style.display = 'block';
+                if (validateEmail(email)) {
+                    emailHint.innerHTML = '<i class="fas fa-check-circle"></i> Valid email format';
+                    emailHint.style.color = '#2ec4b6';
+                    emailInput.classList.remove('error');
+                } else {
+                    emailHint.innerHTML = '<i class="fas fa-exclamation-circle"></i> Invalid email format';
+                    emailHint.style.color = '#ff9999';
+                    emailInput.classList.add('error');
+                }
+            } else {
+                emailHint.style.display = 'none';
+                emailInput.classList.remove('error');
+            }
+            validateRegistrationForm();
+        }
+
+        // ===================== NAME VALIDATION =====================
+        function validateName() {
+            const name = document.getElementById('regName').value.trim();
+            const nameHint = document.getElementById('nameHint');
+            const nameInput = document.getElementById('regName');
+            
+            if (name.length > 0) {
+                if (name.length < 2) {
+                    nameHint.innerHTML = '<i class="fas fa-exclamation-circle"></i> Name must be at least 2 characters';
+                    nameHint.style.color = '#ff9999';
+                    nameInput.classList.add('error');
+                } else if (!/^[a-zA-Z\s\-']+$/.test(name)) {
+                    nameHint.innerHTML = '<i class="fas fa-exclamation-circle"></i> Name can only contain letters, spaces, hyphens';
+                    nameHint.style.color = '#ff9999';
+                    nameInput.classList.add('error');
+                } else {
+                    nameHint.innerHTML = '<i class="fas fa-check-circle"></i> Valid name';
+                    nameHint.style.color = '#2ec4b6';
+                    nameInput.classList.remove('error');
+                }
+            } else {
+                nameHint.innerHTML = '<i class="fas fa-info-circle"></i> Use your real name (min. 2 characters)';
+                nameHint.style.color = '#6ba5b0';
+                nameInput.classList.remove('error');
+            }
+            validateRegistrationForm();
+        }
+
+        // ===================== PASSWORD VALIDATION - SIMPLIFIED =====================
+        function validatePasswordStrength() {
+            const password = document.getElementById('regPassword').value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            const validationList = document.getElementById('validationList');
+            
+            strengthDiv.style.display = 'block';
+            validationList.style.display = 'block';
+            
+            // Only check length - minimum 6 characters
+            const hasLength = password.length >= 6;
+            
+            updateValidationItem('charLength', hasLength, 'At least 6 characters');
+            
+            // Calculate strength based only on length
+            let strength = 0;
+            if (password.length >= 6) strength = 1;
+            if (password.length >= 8) strength = 2;
+            if (password.length >= 10) strength = 3;
+            if (password.length >= 12) strength = 4;
+            
+            const bars = ['strength1', 'strength2', 'strength3', 'strength4'];
+            bars.forEach(bar => document.getElementById(bar).style.background = '#1f4a55');
+            
+            for (let i = 0; i < Math.min(strength, 4); i++) {
+                let color;
+                if (strength <= 1) color = '#e63946';
+                else if (strength <= 2) color = '#ffb347';
+                else color = '#2ec4b6';
+                document.getElementById(bars[i]).style.background = color;
+            }
+            
+            const strengthTexts = ['Too Short', 'Weak', 'Fair', 'Good', 'Strong'];
+            document.getElementById('strengthText').textContent = password.length > 0 ? strengthTexts[strength] : 'Enter password (min. 6 characters)';
+            
+            validatePasswordMatch();
+            validateRegistrationForm();
+        }
+
+        function updateValidationItem(id, isValid, text) {
+            const element = document.getElementById(id);
+            if (isValid) {
+                element.className = 'validation-item valid';
+                element.innerHTML = '<i class="fas fa-check-circle"></i> ' + text;
+            } else {
+                element.className = 'validation-item';
+                element.innerHTML = '<i class="fas fa-circle"></i> ' + text;
+            }
+        }
+
+        function validatePasswordMatch() {
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const matchHint = document.getElementById('passwordMatchHint');
+            const confirmInput = document.getElementById('regConfirmPassword');
+            
+            if (confirmPassword.length > 0) {
+                matchHint.style.display = 'block';
+                if (password === confirmPassword) {
+                    matchHint.innerHTML = '<i class="fas fa-check-circle"></i> Passwords match';
+                    matchHint.style.color = '#2ec4b6';
+                    confirmInput.classList.remove('error');
+                } else {
+                    matchHint.innerHTML = '<i class="fas fa-exclamation-circle"></i> Passwords do not match';
+                    matchHint.style.color = '#ff9999';
+                    confirmInput.classList.add('error');
+                }
+            } else {
+                matchHint.style.display = 'none';
+                confirmInput.classList.remove('error');
+            }
+            validateRegistrationForm();
+        }
+
+        function validateRegistrationForm() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const registerBtn = document.getElementById('registerBtn');
+            
+            const isValidName = name.length >= 2 && /^[a-zA-Z\s\-']+$/.test(name);
+            const isValidEmail = validateEmail(email);
+            const hasLength = password.length >= 6;  // Only check length
+            const passwordsMatch = password === confirmPassword && password.length > 0;
+            
+            if (isValidName && isValidEmail && hasLength && passwordsMatch) {
+                registerBtn.disabled = false;
+                registerBtn.style.opacity = '1';
+            } else {
+                registerBtn.disabled = true;
+                registerBtn.style.opacity = '0.6';
+            }
+        }
+
+        // ===================== RESET PASSWORD VALIDATION - SIMPLIFIED =====================
+        function validateResetPassword() {
+            const password = document.getElementById('resetPassword').value;
+            const resetBtn = document.getElementById('resetPasswordBtn');
+            
+            // Only check length - 6 characters minimum
+            const isValid = password.length >= 6;
+            
+            validateResetPasswordMatch();
+        }
+
+        function validateResetPasswordMatch() {
+            const password = document.getElementById('resetPassword').value;
+            const confirmPassword = document.getElementById('resetConfirmPassword').value;
+            const matchHint = document.getElementById('resetPasswordMatchHint');
+            const resetBtn = document.getElementById('resetPasswordBtn');
+            
+            if (confirmPassword.length > 0) {
+                matchHint.style.display = 'block';
+                if (password === confirmPassword && password.length >= 6) {
+                    matchHint.innerHTML = '<i class="fas fa-check-circle"></i> Passwords match';
+                    matchHint.style.color = '#2ec4b6';
+                    resetBtn.disabled = false;
+                    resetBtn.style.opacity = '1';
+                } else {
+                    matchHint.innerHTML = '<i class="fas fa-exclamation-circle"></i> Passwords do not match';
+                    matchHint.style.color = '#ff9999';
+                    resetBtn.disabled = true;
+                    resetBtn.style.opacity = '0.6';
+                }
+            } else {
+                matchHint.style.display = 'none';
+                resetBtn.disabled = true;
+                resetBtn.style.opacity = '0.6';
+            }
+        }
+
+        // ===================== SHOW/HIDE FORMS =====================
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'none';
+            document.getElementById('successCheck').style.display = 'none';
+            document.getElementById('email').focus();
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'none';
+            
+            // Clear form
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+            
+            // Hide validation elements
+            document.getElementById('passwordStrength').style.display = 'none';
+            document.getElementById('validationList').style.display = 'none';
+            document.getElementById('passwordMatchHint').style.display = 'none';
+            document.getElementById('emailHint').style.display = 'none';
+            
+            // Reset name hint
+            document.getElementById('nameHint').innerHTML = '<i class="fas fa-info-circle"></i> Use your real name (min. 2 characters)';
+            document.getElementById('nameHint').style.color = '#6ba5b0';
+            
+            // Disable register button
+            document.getElementById('registerBtn').disabled = true;
+            document.getElementById('registerBtn').style.opacity = '0.6';
+            
+            document.getElementById('regName').focus();
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'block';
+            document.getElementById('resetPasswordForm').style.display = 'none';
+            document.getElementById('successCheck').style.display = 'none';
+            document.getElementById('forgotEmail').value = '';
+            document.getElementById('forgotEmail').focus();
+        }
+
+        function showResetPassword(email, token) {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('resetPasswordForm').style.display = 'block';
+            
+            // Store email and token in hidden fields
+            const emailInput = document.getElementById('resetEmail') || document.createElement('input');
+            emailInput.type = 'hidden';
+            emailInput.id = 'resetEmail';
+            emailInput.value = email;
+            
+            const tokenInput = document.getElementById('resetToken') || document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.id = 'resetToken';
+            tokenInput.value = token;
+            
+            const resetForm = document.getElementById('resetPasswordForm');
+            if (!document.getElementById('resetEmail')) resetForm.appendChild(emailInput);
+            if (!document.getElementById('resetToken')) resetForm.appendChild(tokenInput);
+            
+            document.getElementById('resetPassword').value = '';
+            document.getElementById('resetConfirmPassword').value = '';
+            document.getElementById('resetPasswordBtn').disabled = true;
+            document.getElementById('resetPassword').focus();
+        }
+
+        // ===================== SHOW ALERT =====================
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                       type === 'warning' ? 'fa-exclamation-triangle' : 
+                       'fa-exclamation-circle';
+            
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas ${icon}"></i>
+                    ${message}
+                </div>
+            `;
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        // ===================== SET LOADING STATE =====================
+        function setLoading(buttonId, spinnerId, isLoading) {
+            const btn = document.getElementById(buttonId);
+            const spinner = document.getElementById(spinnerId);
+            
+            if (isLoading) {
+                btn.classList.add('btn-loading');
+                spinner.style.display = 'inline-block';
+                btn.disabled = true;
+            } else {
+                btn.classList.remove('btn-loading');
+                spinner.style.display = 'none';
+                btn.disabled = false;
+            }
+        }
+
+        // ===================== HANDLE LOGIN =====================
+        async function handleLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                showAlert('Please enter email and password', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            setLoading('loginBtn', 'loginSpinner', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        email: email, 
+                        password: password 
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+                
+                if (data.success) {
+                    showAlert('Login successful! Redirecting to dashboard...', 'success');
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/dashboard';
+                    }, 1500);
+                } else {
+                    showAlert(data.message || 'Invalid email or password', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Connection error. Make sure server is running.', 'error');
+            } finally {
+                setLoading('loginBtn', 'loginSpinner', false);
+            }
+        }
+
+        // ===================== HANDLE REGISTER =====================
+        async function handleRegister() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            
+            // Validation
+            if (!name || !email || !password) {
+                showAlert('All fields are required', 'error');
+                return;
+            }
+            
+            if (name.length < 2) {
+                showAlert('Name must be at least 2 characters', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            setLoading('registerBtn', 'registerSpinner', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        name: name,
+                        email: email, 
+                        password: password
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Registration response:', data);
+                
+                if (data.success) {
+                    showAlert('Registration successful! Please login.', 'success');
+                    // Clear form
+                    document.getElementById('regName').value = '';
+                    document.getElementById('regEmail').value = '';
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('regConfirmPassword').value = '';
+                    
+                    setTimeout(() => {
+                        showLogin();
+                    }, 2000);
+                } else {
+                    showAlert(data.message || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showAlert('Connection error. Make sure server is running.', 'error');
+            } finally {
+                setLoading('registerBtn', 'registerSpinner', false);
+            }
+        }
+
+        // ===================== HANDLE FORGOT PASSWORD =====================
+        async function handleForgotPassword() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            
+            if (!email) {
+                showAlert('Please enter your email address', 'error');
+                return;
+            }
+            
+            if (!validateEmail(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            setLoading('forgotBtn', 'forgotSpinner', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/forgot-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ email: email })
+                });
+                
+                const data = await response.json();
+                console.log('Forgot password response:', data);
+                
+                if (data.success) {
+                    // Show success animation
+                    document.getElementById('successCheck').style.display = 'block';
+                    showAlert(data.message, 'success');
+                    
+                    setTimeout(() => {
+                        showLogin();
+                    }, 3000);
+                } else {
+                    showAlert(data.message || 'Request failed', 'error');
+                }
+            } catch (error) {
+                console.error('Forgot password error:', error);
+                showAlert('Connection error. Make sure server is running.', 'error');
+            } finally {
+                setLoading('forgotBtn', 'forgotSpinner', false);
+            }
+        }
+
+        // ===================== HANDLE RESET PASSWORD =====================
+        async function handleResetPassword() {
+            const password = document.getElementById('resetPassword').value;
+            const email = document.getElementById('resetEmail')?.value;
+            const token = document.getElementById('resetToken')?.value;
+            
+            if (!email || !token) {
+                showAlert('Invalid reset link. Please try again.', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            setLoading('resetPasswordBtn', 'resetSpinner', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/reset-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ 
+                        email: email,
+                        token: token,
+                        password: password 
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('Reset password response:', data);
+                
+                if (data.success) {
+                    showAlert('Password reset successful! Please login.', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showAlert(data.message || 'Password reset failed', 'error');
+                }
+            } catch (error) {
+                console.error('Reset password error:', error);
+                showAlert('Connection error. Make sure server is running.', 'error');
+            } finally {
+                setLoading('resetPasswordBtn', 'resetSpinner', false);
+            }
+        }
+
+        // ===================== CHECK AUTH STATUS =====================
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/status`, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                
+                if (data.authenticated) {
+                    console.log('User already authenticated, redirecting to dashboard');
+                    window.location.href = '/dashboard';
+                }
+            } catch (error) {
+                console.error('Auth check error:', error);
+            }
+        }
+
+        // ===================== CHECK FOR RESET TOKEN IN URL =====================
+        function checkForResetToken() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const email = urlParams.get('email');
+            const token = urlParams.get('token');
+            
+            if (email && token) {
+                console.log('Reset token found in URL');
+                showResetPassword(email, token);
+            }
+        }
+
+        // ===================== ENTER KEY SUBMIT =====================
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (document.getElementById('loginForm').style.display !== 'none') {
+                    handleLogin();
+                } else if (document.getElementById('registerForm').style.display !== 'none') {
+                    handleRegister();
+                } else if (document.getElementById('forgotPasswordForm').style.display !== 'none') {
+                    handleForgotPassword();
+                } else if (document.getElementById('resetPasswordForm').style.display !== 'none') {
+                    handleResetPassword();
+                }
+            }
+        });
+
+        // ===================== INITIALIZE =====================
+        window.onload = function() {
+            console.log('Login page loaded');
+            
+            // Don't auto-redirect - let user see login page
+            // checkAuthStatus(); // Comment this out to always show login page
+            
+            checkForResetToken();
+            
+            // Focus on email input
+            const emailInput = document.getElementById('email');
+            if (emailInput) {
+                emailInput.focus();
+            }
+            
+            // Add hidden fields for reset password if they don't exist
+            if (!document.getElementById('resetEmail')) {
+                const resetForm = document.getElementById('resetPasswordForm');
+                const emailInput = document.createElement('input');
+                emailInput.type = 'hidden';
+                emailInput.id = 'resetEmail';
+                resetForm.appendChild(emailInput);
+                
+                const tokenInput = document.createElement('input');
+                tokenInput.type = 'hidden';
+                tokenInput.id = 'resetToken';
+                resetForm.appendChild(tokenInput);
+            }
+        };
+    </script>
+</body>
+</html>
